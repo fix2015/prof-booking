@@ -1,0 +1,26 @@
+{
+  "configurations": [
+    {
+      "id": "983BA3C9-AB80-4B2E-A2BD-B34A8F93DFEC",
+      "name": "Default",
+      "options": {
+      }
+    }
+  ],
+  "defaultOptions": {
+    "preferredScreenCaptureFormat": "screenRecording",
+    "systemAttachmentLifetime": "keepAlways",
+    "userAttachmentLifetime": "keepAlways",
+    "testTimeoutsEnabled": false
+  },
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:App.xcodeproj",
+        "identifier": "EF7D588738A18E970D2CA14A",
+        "name": "AppUITests"
+      }
+    }
+  ],
+  "version": 1
+}
