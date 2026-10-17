@@ -8,7 +8,7 @@ export function PrivacyPage() {
     <div className="max-w-[768px] mx-auto min-h-screen bg-white">
       <AppHeader variant="back-title" title="Privacy Policy" onBack={() => navigate(-1)} />
       <div className="px-5 py-6 prose prose-sm prose-gray max-w-none [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-[15px] [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-[13px] [&_p]:leading-[20px] [&_p]:text-gray-600 [&_p]:mb-3 [&_li]:text-[13px] [&_li]:leading-[20px] [&_li]:text-gray-600 [&_ul]:mb-3 [&_ol]:mb-3">
-        <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: October 6, 2026</p>
+        <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: October 17, 2026</p>
 
         <h2>1. Introduction</h2>
         <p>ProBook Technologies ("we", "us", "our") operates the ProBook platform at probooking.app. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our services.</p>
@@ -24,6 +24,7 @@ export function PrivacyPage() {
           <li><strong>Name</strong> — for display and booking identification</li>
           <li><strong>Password</strong> — stored securely using bcrypt hashing (we never store or see your plain-text password)</li>
           <li><strong>Role selection</strong> — client, professional, or business owner</li>
+          <li><strong>Sign in with Apple or Google</strong> — you can sign in with Apple or Google instead of a password. We receive your name, email address (or Apple private relay address) and a unique identifier for your account; we do not receive your password or contacts. When you delete your account we also revoke ProBook's access at Apple.</li>
         </ul>
 
         <h3>2.2 Guest Booking Information</h3>
@@ -89,6 +90,11 @@ export function PrivacyPage() {
             </tr>
           </thead>
           <tbody className="text-gray-600">
+            <tr className="border-b border-gray-100">
+              <td className="py-2 pr-3 font-medium">Apple / Google sign-in</td>
+              <td className="py-2 pr-3">Optional sign-in (only if you choose it)</td>
+              <td className="py-2">We receive name, email (or Apple private relay address), account identifier</td>
+            </tr>
             <tr className="border-b border-gray-100">
               <td className="py-2 pr-3 font-medium">Stripe</td>
               <td className="py-2 pr-3">Payment processing</td>

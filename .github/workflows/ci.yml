@@ -161,6 +161,9 @@ jobs:
             VITE_GOOGLE_MAPS_API_KEY=${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
             VITE_STRIPE_PUBLISHABLE_KEY=${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
             VITE_APP_NAME=NailSalon Platform
+            VITE_GOOGLE_WEB_CLIENT_ID=${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+            VITE_GOOGLE_IOS_CLIENT_ID=${{ secrets.VITE_GOOGLE_IOS_CLIENT_ID }}
+            VITE_APPLE_SERVICE_ID=${{ secrets.VITE_APPLE_SERVICE_ID }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

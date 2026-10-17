@@ -58,6 +58,18 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = "https://probooking.app/api/v1/calendar/google/callback"
 
+    # Sign in with Apple / Google (all optional: social login reports "not configured" when unset).
+    # GOOGLE_CLIENT_IDS: comma-separated web,ios,android client ids (separate from the Calendar GOOGLE_CLIENT_ID).
+    # APPLE_AUDIENCES: bundle id first, then the Services ID. APPLE_SIWA_PRIVATE_KEY: .p8 PEM, newlines as \n.
+    GOOGLE_CLIENT_IDS: str = ""
+    APPLE_AUDIENCES: str = ""
+    APPLE_TEAM_ID: str = ""
+    APPLE_SIWA_KEY_ID: str = ""
+    APPLE_SIWA_PRIVATE_KEY: str = ""
+    APPLE_REDIRECT_URI: str = "https://probooking.app/api/v1/auth/apple/callback"
+    APPLE_ANDROID_APP_SCHEME: str = "app.probooking.mobile"
+    SOCIAL_TOKEN_ENCRYPTION_KEY: str = ""
+
     # Web Push (VAPID)
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""

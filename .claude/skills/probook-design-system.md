@@ -46,6 +46,8 @@ Before touching any screen node, ask:
 | `avatar/navy` | `#1E2A54` | Navy avatar background |
 | `avatar/teal` | `#10684F` | Teal avatar background |
 | `avatar/purple` | `#5F218D` | Purple avatar background |
+| `social/apple-bg` · `social/apple-text` | `#000000` · `#FFFFFF` | "Continue with Apple" button (Apple HIG black style — fixed) |
+| `social/google-bg` · `social/google-text` · `social/google-border` | `#FFFFFF` · `#1F1F1F` · `#747775` | "Continue with Google" button (Google branding — fixed) |
 
 ### Primitives (use only inside DS to define semantic tokens)
 

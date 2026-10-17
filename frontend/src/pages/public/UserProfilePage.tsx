@@ -9,6 +9,7 @@ import { usersApi } from "@/api/users";
 import { uploadsApi } from "@/api/uploads";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { t } from "@/i18n";
+import { SignInMethods } from "@/features/auth/SignInMethods";
 
 function IconCircle({ children }: { children: React.ReactNode }) {
   return (
@@ -256,6 +257,9 @@ export function UserProfilePage() {
           onClick={() => navigate("/help")}
         />
       </div>
+
+      {/* Apple / Google sign-in methods + add a password */}
+      {isAuthenticated && <SignInMethods />}
 
       {/* Legal links */}
       <div className="flex items-center justify-center gap-4 mt-ds-3 px-ds-4">

@@ -596,6 +596,20 @@ const es: Translations = {
   "filters.exp.3yr": "3+ años",
   "filters.exp.5yr": "5+ años",
   "filters.show_results": "Mostrar {count} resultados",
+  // Sign in with Apple / Google
+  "auth.continueWithApple": "Continuar con Apple",
+  "auth.continueWithGoogle": "Continuar con Google",
+  "auth.or": "o",
+  "auth.socialFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+  "auth.signInMethods": "Métodos de inicio de sesión",
+  "auth.signedInWithApple": "Sesión iniciada con Apple",
+  "auth.signedInWithGoogle": "Sesión iniciada con Google",
+  "auth.passwordSet": "También puedes iniciar sesión con {email} y tu contraseña.",
+  "auth.addPasswordHint": "Añade una contraseña para iniciar sesión también con {email}.",
+  "auth.addPassword": "Nueva contraseña",
+  "auth.savePassword": "Añadir contraseña",
+  "auth.passwordSaved": "Contraseña guardada",
+  "auth.passwordMin": "Usa al menos 8 caracteres",
 };
 
 export default es;

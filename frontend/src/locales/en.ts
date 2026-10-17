@@ -594,6 +594,20 @@ const en = {
   "filters.exp.3yr": "3+ yr",
   "filters.exp.5yr": "5+ yr",
   "filters.show_results": "Show {count} results",
+  // Sign in with Apple / Google
+  "auth.continueWithApple": "Continue with Apple",
+  "auth.continueWithGoogle": "Continue with Google",
+  "auth.or": "or",
+  "auth.socialFailed": "Sign-in failed. Please try again.",
+  "auth.signInMethods": "Sign-in methods",
+  "auth.signedInWithApple": "Signed in with Apple",
+  "auth.signedInWithGoogle": "Signed in with Google",
+  "auth.passwordSet": "You can also sign in with {email} and your password.",
+  "auth.addPasswordHint": "Add a password to also sign in with {email}.",
+  "auth.addPassword": "New password",
+  "auth.savePassword": "Add password",
+  "auth.passwordSaved": "Password saved",
+  "auth.passwordMin": "Use at least 8 characters",
 };
 
 export default en;

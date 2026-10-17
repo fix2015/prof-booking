@@ -596,6 +596,20 @@ const uk: Translations = {
   "filters.exp.3yr": "3+ роки",
   "filters.exp.5yr": "5+ років",
   "filters.show_results": "Показати {count} результатів",
+  // Sign in with Apple / Google
+  "auth.continueWithApple": "Продовжити з Apple",
+  "auth.continueWithGoogle": "Продовжити з Google",
+  "auth.or": "або",
+  "auth.socialFailed": "Не вдалося увійти. Спробуйте ще раз.",
+  "auth.signInMethods": "Способи входу",
+  "auth.signedInWithApple": "Вхід через Apple",
+  "auth.signedInWithGoogle": "Вхід через Google",
+  "auth.passwordSet": "Ви також можете входити з {email} і паролем.",
+  "auth.addPasswordHint": "Додайте пароль, щоб також входити з {email}.",
+  "auth.addPassword": "Новий пароль",
+  "auth.savePassword": "Додати пароль",
+  "auth.passwordSaved": "Пароль збережено",
+  "auth.passwordMin": "Щонайменше 8 символів",
 };
 
 export default uk;

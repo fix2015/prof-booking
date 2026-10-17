@@ -36,6 +36,15 @@ export interface ClientRegisterPayload {
   name?: string;
 }
 
+export interface SocialLoginPayload {
+  provider: "apple" | "google";
+  token: string;
+  name?: string;
+  authorization_code?: string;
+}
+
+export type SocialAuthTokens = AuthTokens & { is_new_user: boolean };
+
 export const authApi = {
   login: (data: LoginPayload) =>
     apiClient.post<AuthTokens>("/auth/login", data).then((r) => r.data),
@@ -59,4 +68,12 @@ export const authApi = {
     apiClient.post<AuthTokens>("/auth/refresh", { refresh_token }).then((r) => r.data),
 
   getMe: () => apiClient.get<User>("/users/me").then((r) => r.data),
+
+  providers: () =>
+    apiClient.get<{ apple: boolean; google: boolean }>("/auth/providers").then((r) => r.data),
+
+  social: (data: SocialLoginPayload) =>
+    apiClient.post<SocialAuthTokens>("/auth/social", data).then((r) => r.data),
+
+  setPassword: (password: string) => apiClient.post("/auth/password", { password }),
 };

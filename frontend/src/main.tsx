@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import App from "./App";
 import { loadLocale } from "./i18n";
+import { initSocialLogin } from "./features/auth/socialLogin";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -14,6 +15,9 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Load the Sign in with Apple / Google SDKs early (on the web this also completes the Google popup)
+initSocialLogin().catch(() => {});
 
 // Non-English users get their locale chunk before the first render (English is bundled).
 void loadLocale().then(() => ReactDOM.createRoot(document.getElementById("root")!).render(

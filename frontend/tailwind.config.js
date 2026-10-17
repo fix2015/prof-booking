@@ -89,6 +89,13 @@ export default {
             info:          "var(--ds-feedback-info)",
             "info-bg":     "var(--ds-feedback-info-bg)",
           },
+          social: {
+            "apple-bg":      "var(--ds-social-apple-bg)",
+            "apple-text":    "var(--ds-social-apple-text)",
+            "google-bg":     "var(--ds-social-google-bg)",
+            "google-text":   "var(--ds-social-google-text)",
+            "google-border": "var(--ds-social-google-border)",
+          },
           avatar: {
             navy:   "var(--ds-avatar-navy)",
             teal:   "var(--ds-avatar-teal)",

@@ -10,6 +10,8 @@ export interface User {
   is_active: boolean;
   is_verified: boolean;
   created_at: string;
+  has_password?: boolean;
+  auth_providers?: ("apple" | "google")[];
 }
 
 export interface AuthTokens {

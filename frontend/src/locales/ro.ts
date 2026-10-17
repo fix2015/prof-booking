@@ -596,6 +596,20 @@ const ro: Translations = {
   "filters.exp.3yr": "3+ ani",
   "filters.exp.5yr": "5+ ani",
   "filters.show_results": "Arată {count} rezultate",
+  // Sign in with Apple / Google
+  "auth.continueWithApple": "Continuă cu Apple",
+  "auth.continueWithGoogle": "Continuă cu Google",
+  "auth.or": "sau",
+  "auth.socialFailed": "Autentificarea a eșuat. Încearcă din nou.",
+  "auth.signInMethods": "Metode de autentificare",
+  "auth.signedInWithApple": "Autentificat cu Apple",
+  "auth.signedInWithGoogle": "Autentificat cu Google",
+  "auth.passwordSet": "Te poți autentifica și cu {email} și parola ta.",
+  "auth.addPasswordHint": "Adaugă o parolă ca să te poți autentifica și cu {email}.",
+  "auth.addPassword": "Parolă nouă",
+  "auth.savePassword": "Adaugă parola",
+  "auth.passwordSaved": "Parola a fost salvată",
+  "auth.passwordMin": "Folosește cel puțin 8 caractere",
 };
 
 export default ro;

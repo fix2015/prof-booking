@@ -13,7 +13,7 @@
     "test": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "build:cap": "CAPACITOR=1 tsc && CAPACITOR=1 vite build --mode capacitor",
+    "build:cap": "node scripts/native-social-config.mjs && CAPACITOR=1 tsc && CAPACITOR=1 vite build --mode capacitor",
     "cap:sync": "yarn build:cap && npx cap sync",
     "cap:ios": "yarn build:cap && npx cap sync ios && npx cap open ios",
     "cap:android": "yarn build:cap && npx cap sync android && npx cap open android"
@@ -24,6 +24,7 @@
     "@capacitor/core": "^8.3.1",
     "@capacitor/ios": "^8.3.1",
     "@capacitor/local-notifications": "^8.3.1",
+    "@capgo/capacitor-social-login": "8.5.12",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-alert-dialog": "^1.1.4",
     "@radix-ui/react-avatar": "^1.1.2",

@@ -3,9 +3,12 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from passlib.context import CryptContext
 from typing import Optional
+import logging
 
-from app.modules.users.models import User, UserRole, RefreshToken
+from app.modules.users.models import AuthIdentity, AuthProvider, User, UserRole, RefreshToken
 from app.modules.users.schemas import UserCreate, UserUpdate
+
+logger = logging.getLogger(__name__)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -70,6 +73,16 @@ def delete_user(db: Session, user: User) -> None:
     calendar connection) are removed by the database's ON DELETE CASCADE; invites keep
     their rows with the user reference set to NULL.
     """
+    # Sign in with Apple: revoke the user's token (guideline 5.1.1(v)); deletion goes ahead even if it fails
+    from app.modules.auth.social import decrypt_secret, revoke_apple_token
+    for identity in user.identities:
+        if identity.provider == AuthProvider.APPLE and identity.apple_refresh_token:
+            try:
+                revoke_apple_token(decrypt_secret(identity.apple_refresh_token), identity.apple_client_id)
+            except Exception as exc:  # noqa: BLE001
+                logger.error("Apple revoke on delete failed for user %s: %s", user.id, exc)
+
     db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
+    db.execute(delete(AuthIdentity).where(AuthIdentity.user_id == user.id))
     db.execute(delete(User).where(User.id == user.id))
     db.commit()

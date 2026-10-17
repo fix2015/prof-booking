@@ -35,7 +35,8 @@ def authenticate_user(db: Session, password: str, email: str | None = None, phon
         user = get_user_by_email(db, email)
     elif phone:
         user = get_user_by_phone(db, phone)
-    if not user or not verify_password(password, user.hashed_password):
+    # Apple / Google accounts have no password until the user sets one
+    if not user or not user.hashed_password or not verify_password(password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",

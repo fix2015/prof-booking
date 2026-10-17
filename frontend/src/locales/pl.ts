@@ -596,6 +596,20 @@ const pl: Translations = {
   "filters.exp.3yr": "3+ lata",
   "filters.exp.5yr": "5+ lat",
   "filters.show_results": "Pokaż {count} wyników",
+  // Sign in with Apple / Google
+  "auth.continueWithApple": "Kontynuuj z Apple",
+  "auth.continueWithGoogle": "Kontynuuj z Google",
+  "auth.or": "lub",
+  "auth.socialFailed": "Logowanie nie powiodło się. Spróbuj ponownie.",
+  "auth.signInMethods": "Metody logowania",
+  "auth.signedInWithApple": "Zalogowano przez Apple",
+  "auth.signedInWithGoogle": "Zalogowano przez Google",
+  "auth.passwordSet": "Możesz też logować się adresem {email} i hasłem.",
+  "auth.addPasswordHint": "Dodaj hasło, aby logować się także adresem {email}.",
+  "auth.addPassword": "Nowe hasło",
+  "auth.savePassword": "Dodaj hasło",
+  "auth.passwordSaved": "Hasło zapisane",
+  "auth.passwordMin": "Użyj co najmniej 8 znaków",
 };
 
 export default pl;

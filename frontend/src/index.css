@@ -72,6 +72,13 @@
   --ds-feedback-info:        #1E2A54;
   --ds-feedback-info-bg:     #EEF0F8;
 
+  /* Third-party sign-in buttons (Apple HIG / Google branding — fixed, not themed) */
+  --ds-social-apple-bg:     #000000;
+  --ds-social-apple-text:   #FFFFFF;
+  --ds-social-google-bg:    #FFFFFF;
+  --ds-social-google-text:  #1F1F1F;
+  --ds-social-google-border: #747775;
+
   /* Avatar */
   --ds-avatar-navy:   #1E2A54;
   --ds-avatar-teal:   #10684F;

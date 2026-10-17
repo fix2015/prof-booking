@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Generated from .env.capacitor by scripts/native-social-config.mjs
+social-login.generated.xcconfig

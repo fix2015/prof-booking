@@ -8,6 +8,7 @@ import { useGuestSession } from "@/hooks/useGuestSession";
 import { providersApi } from "@/api/salons";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { t } from "@/i18n";
+import { SocialLoginButtons } from "@/features/auth/SocialLoginButtons";
 
 type Tab = "signin" | "client" | "business" | "pro";
 
@@ -130,6 +131,12 @@ export function LoginPage() {
     );
   }
 
+  // Apple / Google: new accounts are clients; return to where the user came from (e.g. a booking) if any
+  function handleSocialSignedIn(tokens: { role: string; is_new_user: boolean }) {
+    if (tokens.is_new_user) clearGuestSession();
+    navigate(next ?? (tokens.role === "client" ? "/me" : "/dashboard"), { replace: true });
+  }
+
   function handleClient(e: React.FormEvent) {
     e.preventDefault();
     if (!canClient) return;
@@ -223,6 +230,7 @@ export function LoginPage() {
         {tab === "signin" && (
           <form onSubmit={handleSignIn}>
             <div className="bg-ds-bg-primary flex flex-col gap-ds-4 px-ds-4 pt-ds-5 pb-ds-4">
+              <SocialLoginButtons onSignedIn={handleSocialSignedIn} />
               {login.isError && (
                 <p className="ds-caption text-ds-feedback-saved text-center">{t("login.invalid_credentials")}</p>
               )}
@@ -245,6 +253,7 @@ export function LoginPage() {
         {tab === "client" && (
           <form onSubmit={handleClient}>
             <div className="bg-ds-bg-primary flex flex-col gap-ds-4 px-ds-4 pt-ds-5 pb-ds-4">
+              <SocialLoginButtons onSignedIn={handleSocialSignedIn} />
               {registerClient.isError && <p className="ds-caption text-ds-feedback-saved text-center">{t("common.error")}</p>}
               {([
                 { key: "phone" as const, label: `${t("login.phone")} *`, type: "tel", ph: "+1 (555) 000-0000" },

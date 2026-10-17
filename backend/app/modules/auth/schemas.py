@@ -1,5 +1,5 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional, List
+from pydantic import BaseModel, EmailStr, Field
+from typing import Literal, Optional, List
 from app.modules.users.models import UserRole
 
 
@@ -45,3 +45,24 @@ class ClientRegisterRequest(BaseModel):
     phone: str
     password: str
     name: Optional[str] = None
+
+
+class SocialLoginRequest(BaseModel):
+    provider: Literal["apple", "google"]
+    token: str = Field(min_length=1, max_length=8192)
+    name: Optional[str] = Field(default=None, max_length=255)  # Apple shares the name only on first sign-in
+    authorization_code: Optional[str] = Field(default=None, max_length=2048)
+
+
+class SocialTokenResponse(TokenResponse):
+    is_new_user: bool = False
+
+
+class ProvidersResponse(BaseModel):
+    apple: bool
+    google: bool
+
+
+class SetPasswordRequest(BaseModel):
+    password: str = Field(min_length=8)
+    current_password: Optional[str] = None

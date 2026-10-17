@@ -30,6 +30,8 @@ jobs:
 
       # ── 2. Decode base64 secrets → write .env files locally ─────────
       # Note: frontend env vars are baked into the image at CI build time via build-args
+      # BACKEND_ENV also carries the social-login settings: GOOGLE_CLIENT_IDS, APPLE_AUDIENCES, APPLE_TEAM_ID,
+      # APPLE_SIWA_KEY_ID, APPLE_SIWA_PRIVATE_KEY, APPLE_REDIRECT_URI (see backend/.env.example)
       - name: Decode .env files
         run: |
           echo "${{ secrets.BACKEND_ENV }}" | base64 -d > backend/.env
