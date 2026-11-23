@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { COMPANY } from "@/config/company";
 import { AppHeader } from "@/components/mobile/AppHeader";
 
 export function PrivacyPage() {
@@ -8,10 +9,10 @@ export function PrivacyPage() {
     <div className="max-w-[768px] mx-auto min-h-screen bg-white">
       <AppHeader variant="back-title" title="Privacy Policy" onBack={() => navigate(-1)} />
       <div className="px-5 py-6 prose prose-sm prose-gray max-w-none [&_h2]:text-[17px] [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-[15px] [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-[13px] [&_p]:leading-[20px] [&_p]:text-gray-600 [&_p]:mb-3 [&_li]:text-[13px] [&_li]:leading-[20px] [&_li]:text-gray-600 [&_ul]:mb-3 [&_ol]:mb-3">
-        <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: October 17, 2026</p>
+        <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: November 23, 2026</p>
 
         <h2>1. Introduction</h2>
-        <p>ProBook Technologies ("we", "us", "our") operates the ProBook platform at probooking.app. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our services.</p>
+        <p>{COMPANY.name} ("we", "us", "our"), a company registered in England and Wales (company number {COMPANY.number}, registered office {COMPANY.address}), operates the ProBook platform at probooking.app and is the data controller for your personal data. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our services.</p>
         <p>We are committed to protecting your privacy and processing your data in accordance with applicable data protection laws, including the General Data Protection Regulation (GDPR) where applicable.</p>
 
         <h2>2. Information We Collect</h2>
@@ -167,13 +168,13 @@ export function PrivacyPage() {
           <li><strong>Objection</strong> — object to processing based on legitimate interests</li>
           <li><strong>Withdraw consent</strong> — for optional processing like notifications and analytics</li>
         </ul>
-        <p>To exercise any of these rights, contact us at <a href="mailto:privacy@probooking.app" className="text-gray-900 underline">privacy@probooking.app</a>.</p>
+        <p>To exercise any of these rights, contact us at <a href={`mailto:${COMPANY.email}`} className="text-gray-900 underline">{COMPANY.email}</a>. You can also complain to the Information Commissioner’s Office (ico.org.uk, 0303 123 1113).</p>
 
         <h2>9. Children's Privacy</h2>
         <p>The Platform is not intended for use by individuals under 16 years of age. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us.</p>
 
         <h2>10. International Data Transfers</h2>
-        <p>Your data may be processed in countries outside your jurisdiction, including the United States (AWS, Stripe, Twilio) and the European Union (AWS S3 storage). We ensure appropriate safeguards are in place for such transfers.</p>
+        <p>Your data may be processed in countries outside your jurisdiction, including the United States (our servers and database on AWS us-east-1, Stripe, Twilio) and the European Union (AWS S3 storage in Frankfurt). Transfers to the USA are covered by the UK Extension to the EU–US Data Privacy Framework or the UK International Data Transfer Addendum to the providers’ standard contractual clauses.</p>
 
         <h2>11. Changes to This Policy</h2>
         <p>We may update this Privacy Policy periodically. We will notify registered users of material changes via email or in-app notification. Continued use of the Platform after changes constitutes acceptance.</p>
@@ -181,7 +182,8 @@ export function PrivacyPage() {
         <h2>12. Contact Us</h2>
         <p>For privacy-related questions or concerns:</p>
         <ul className="list-disc pl-5">
-          <li>Email: <a href="mailto:privacy@probooking.app" className="text-gray-900 underline">privacy@probooking.app</a></li>
+          <li>{COMPANY.name}, {COMPANY.address}</li>
+          <li>Email: <a href={`mailto:${COMPANY.email}`} className="text-gray-900 underline">{COMPANY.email}</a></li>
           <li>Website: <a href="https://probooking.app" className="text-gray-900 underline">probooking.app</a></li>
         </ul>
       </div>

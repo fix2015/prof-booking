@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { COMPANY } from "@/config/company";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { t } from "@/i18n";
@@ -70,7 +71,7 @@ export function HelpPage() {
       <div className="bg-ds-bg-primary border border-ds-border mt-ds-3 px-ds-4 py-ds-4 flex flex-col gap-ds-3">
         <p className="ds-label text-ds-text-secondary">{t("help.contact_title")}</p>
         <a
-          href="mailto:support@probooking.app"
+          href={`mailto:${COMPANY.email}`}
           className="flex items-center gap-ds-3 active:opacity-70"
         >
           <div className="size-[36px] rounded-full bg-ds-bg-secondary flex items-center justify-center shrink-0 text-ds-text-secondary">
@@ -81,7 +82,7 @@ export function HelpPage() {
           </div>
           <div className="flex flex-col">
             <span className="ds-body-strong text-ds-text-primary">{t("help.email_label")}</span>
-            <span className="ds-caption text-ds-interactive">support@probooking.app</span>
+            <span className="ds-caption text-ds-interactive">{COMPANY.email}</span>
           </div>
         </a>
         <a

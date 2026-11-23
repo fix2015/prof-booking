@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { COMPANY } from "@/config/company";
 import { AppHeader } from "@/components/mobile/AppHeader";
 
 export function TermsPage() {
@@ -11,7 +12,7 @@ export function TermsPage() {
         <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: October 10, 2026</p>
 
         <h2>1. Acceptance of Terms</h2>
-        <p>By accessing or using ProBook ("the Platform"), operated by ProBook Technologies ("we", "us", "our"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
+        <p>By accessing or using ProBook ("the Platform"), operated by {COMPANY.name}, a company registered in England and Wales (company number {COMPANY.number}, registered office {COMPANY.address}) ("we", "us", "our"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Platform.</p>
 
         <h2>2. Description of Service</h2>
         <p>ProBook is a multi-tenant SaaS platform that connects clients with beauty and wellness professionals. The Platform provides:</p>
@@ -65,7 +66,7 @@ export function TermsPage() {
           <li>A review that several users report is hidden from public view automatically until a moderator has reviewed it.</li>
           <li>You can also block a reviewer to hide all of their reviews from your view.</li>
         </ul>
-        <p>To report content outside the app, email <a href="mailto:legal@probooking.app" className="text-ds-text-primary underline">legal@probooking.app</a>.</p>
+        <p>To report content outside the app, email <a href={`mailto:${COMPANY.email}`} className="text-ds-text-primary underline">{COMPANY.email}</a>.</p>
 
         <h2>7. Prohibited Conduct</h2>
         <p>You agree not to:</p>
@@ -80,7 +81,7 @@ export function TermsPage() {
         </ul>
 
         <h2>8. Intellectual Property</h2>
-        <p>The Platform, its design, features, and content (excluding user-generated content) are owned by ProBook Technologies. You may not copy, modify, or distribute any part of the Platform without our written consent.</p>
+        <p>The Platform, its design, features, and content (excluding user-generated content) are owned by {COMPANY.name}. You may not copy, modify, or distribute any part of the Platform without our written consent.</p>
 
         <h2>9. Third-Party Services</h2>
         <p>The Platform integrates with third-party services. Your use of these services is subject to their respective terms:</p>
@@ -103,10 +104,10 @@ export function TermsPage() {
         <p>We may update these Terms at any time. Continued use of the Platform after changes constitutes acceptance. We will notify registered users of material changes via email or in-app notification.</p>
 
         <h2>13. Governing Law</h2>
-        <p>These Terms are governed by the laws of the jurisdiction in which ProBook Technologies is registered. Any disputes shall be resolved in the competent courts of that jurisdiction.</p>
+        <p>These Terms are governed by the laws of England and Wales. Any disputes shall be resolved in the courts of England and Wales, without affecting any consumer rights you have where you live.</p>
 
         <h2>14. Contact</h2>
-        <p>For questions about these Terms, contact us at <a href="mailto:legal@probooking.app" className="text-gray-900 underline">legal@probooking.app</a>.</p>
+        <p>For questions about these Terms, contact us at <a href={`mailto:${COMPANY.email}`} className="text-gray-900 underline">{COMPANY.email}</a>.</p>
       </div>
     </div>
   );
