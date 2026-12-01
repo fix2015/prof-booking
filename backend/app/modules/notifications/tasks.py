@@ -2,6 +2,9 @@
 Background task queue using Redis + Celery.
 These tasks handle async notifications and reminders.
 """
+import importlib
+import pkgutil
+
 from celery import Celery
 from celery.signals import task_failure
 from celery.schedules import crontab
@@ -21,6 +24,21 @@ celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
 )
+
+
+def _register_all_models():
+    """The worker never imports app.main, so load every module's models: SQLAlchemy resolves
+    relationship("User") and the like by name, and fails if that class was never imported."""
+    import app.modules as modules
+    for m in pkgutil.iter_modules(modules.__path__):
+        try:
+            importlib.import_module(f"app.modules.{m.name}.models")
+        except ModuleNotFoundError as e:
+            if e.name != f"app.modules.{m.name}.models":
+                raise
+
+
+_register_all_models()
 
 
 @task_failure.connect
