@@ -15,6 +15,7 @@ from app.modules.auth.schemas import (
 )
 from app.modules.auth import social
 from app.config import settings
+from app.core.alerts import notify_admin
 from app.modules.auth.services import (
     authenticate_user, create_access_token, create_refresh_token,
     refresh_access_token, revoke_all_tokens,
@@ -83,6 +84,7 @@ def register_owner(data: OwnerRegisterRequest, db: Session = Depends(get_db)):
         provider_address=data.provider_address,
         worker_payment_amount=data.worker_payment_amount,
     )
+    notify_admin(f"🎉 New sign-up: owner {user.email}")
     access_token = create_access_token(user)
     refresh_token = create_refresh_token(db, user)
     return TokenResponse(
@@ -132,6 +134,7 @@ def register_professional(data: ProfessionalRegisterRequest, db: Session = Depen
                 status=ProfessionalStatus.PENDING,
             ))
     db.commit()
+    notify_admin(f"🎉 New sign-up: professional {user.email}")
     access_token = create_access_token(user)
     refresh_token = create_refresh_token(db, user)
     return TokenResponse(
@@ -150,6 +153,7 @@ def register_client(data: ClientRegisterRequest, db: Session = Depends(get_db)):
         password=data.password,
         role=UserRole.CLIENT,
     ))
+    notify_admin(f"🎉 New sign-up: client {user.email}")
     access_token = create_access_token(user)
     refresh_token = create_refresh_token(db, user)
     return TokenResponse(
@@ -211,6 +215,8 @@ def _resolve_social_user(db: Session, verified: social.VerifiedIdentity, display
     db.add(identity)
     db.commit()
     db.refresh(user)
+    if is_new:
+        notify_admin(f"🎉 New sign-up: client {user.email} (via {provider.value})")
     return user, identity, is_new
 
 

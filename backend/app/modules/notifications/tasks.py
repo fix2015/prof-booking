@@ -3,8 +3,10 @@ Background task queue using Redis + Celery.
 These tasks handle async notifications and reminders.
 """
 from celery import Celery
+from celery.signals import task_failure
 from celery.schedules import crontab
 from app.config import settings
+from app.core.alerts import notify_admin
 
 celery_app = Celery(
     "nail_salon_tasks",
@@ -19,6 +21,13 @@ celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
 )
+
+
+@task_failure.connect
+def alert_task_failure(sender=None, exception=None, **kwargs):
+    """Telegram the owner when a Celery task fails (deduped per task name)."""
+    name = getattr(sender, "name", None) or "unknown"
+    notify_admin(f"⚠️ Task {name} failed: {type(exception).__name__}: {exception}", key=f"task:{name}")
 
 
 # ── Scheduled alert tasks ───────────────────────────────────────────

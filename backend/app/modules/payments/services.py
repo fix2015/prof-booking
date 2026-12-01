@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from typing import Optional
 
 from app.config import settings
+from app.core.alerts import notify_admin
 from app.modules.payments.models import Payment, PaymentStatus, PaymentType
 from app.modules.payments.schemas import CreatePaymentIntent
 from app.modules.sessions.services import get_session_or_404
@@ -71,7 +72,8 @@ def handle_stripe_webhook(db: Session, payload: bytes, sig_header: str) -> None:
         payment = db.query(Payment).filter(
             Payment.stripe_checkout_session_id == checkout_id
         ).first()
-        if payment:
+        # Stripe can redeliver the event: only act (and alert) on the first transition to paid
+        if payment and payment.status != PaymentStatus.SUCCEEDED:
             payment.status = PaymentStatus.SUCCEEDED
             payment.stripe_payment_intent_id = stripe_session.get("payment_intent")
             # Update booking session
@@ -82,6 +84,10 @@ def handle_stripe_webhook(db: Session, payload: bytes, sig_header: str) -> None:
                 booking_session.total_paid = payment.amount
             booking_session.status = SessionStatus.CONFIRMED
             db.commit()
+            notify_admin(
+                f"💷 Paid: {payment.payment_type.value} £{payment.amount:.2f} — booking #{booking_session.id}"
+                + (f" — {booking_session.client_email}" if booking_session.client_email else "")
+            )
 
     elif event["type"] == "payment_intent.payment_failed":
         pi = event["data"]["object"]

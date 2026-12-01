@@ -6,6 +6,7 @@ import math
 
 from sqlalchemy import and_, func
 
+from app.core.alerts import notify_admin
 from app.database import get_db
 from app.dependencies import get_current_owner, get_current_admin
 from app.modules.salons.schemas import ProviderCreate, ProviderResponse, ProviderUpdate, ProviderPublic
@@ -296,13 +297,15 @@ def create_my_provider(
     if existing:
         from fastapi import HTTPException
         raise HTTPException(status_code=409, detail="Owner already has a provider")
-    return create_provider_for_owner(
+    provider = create_provider_for_owner(
         db,
         owner_user=current_user,
         provider_name=data.name,
         provider_address=data.address or "",
         worker_payment_amount=data.worker_payment_amount,
     )
+    notify_admin(f"🏪 New salon: {provider.name} — {current_user.email}")
+    return provider
 
 
 @router.get("/", response_model=List[ProviderResponse])

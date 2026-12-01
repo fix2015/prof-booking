@@ -12,6 +12,7 @@ from app.modules.salons.services import get_provider_or_404
 from app.modules.services.services import get_service_or_404
 from app.modules.masters.services import get_professional_by_id
 from app.config import settings
+from app.core.alerts import notify_admin
 
 
 def _session_joins():
@@ -150,6 +151,11 @@ def create_public_booking(db: Session, data: PublicBookingRequest) -> BookingCon
                 WpThread(target=_send_wp, daemon=True).start()
     except Exception:
         pass  # Non-critical
+
+    notify_admin(
+        f"📅 New booking: {service.name} at {provider.name}, {session.starts_at.strftime('%a %d %b %Y %H:%M')}"
+        + (f" (£{session.price:.2f})" if session.price else "")
+    )
 
     confirmation_code = _generate_confirmation_code(session.id)
 

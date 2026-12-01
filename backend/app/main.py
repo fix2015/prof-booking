@@ -1,8 +1,12 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from app.config import settings
+from app.core.alerts import notify_admin
 from app.database import Base, engine
 from app.modules.auth.router import router as auth_router
 from app.modules.users.router import router as users_router
@@ -24,6 +28,8 @@ from app.modules.uploads.router import router as uploads_router
 from app.modules.admin.router import router as admin_router
 from app.modules.clients.router import router as clients_router
 from app.modules.notifications.telegram_router import router as telegram_router
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -57,6 +63,19 @@ app = FastAPI(
     redoc_url="/redoc" if settings.APP_DEBUG else None,
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Unhandled errors only (HTTPException / validation errors keep their own handlers).
+    Starlette re-raises after this, so the server still logs the full traceback."""
+    logger.error("Unhandled %s on %s %s: %s", type(exc).__name__, request.method, request.url.path, exc)
+    notify_admin(
+        f"🔥 {request.method} {request.url.path}: {type(exc).__name__}: {exc}",
+        key=f"{request.url.path}:{type(exc).__name__}",
+    )
+    return JSONResponse(status_code=500, content={"detail": "Internal Server Error"})
+
 
 # CORS
 app.add_middleware(
