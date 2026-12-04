@@ -12,7 +12,7 @@ export function PrivacyPage() {
         <p className="!text-[11px] !text-gray-400 !mb-6">Last updated: November 23, 2026</p>
 
         <h2>1. Introduction</h2>
-        <p>{COMPANY.name} ("we", "us", "our"), a company registered in England and Wales (company number {COMPANY.number}, registered office {COMPANY.address}), operates the ProBook platform at probooking.app and is the data controller for your personal data. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our services.</p>
+        <p>{COMPANY.name} ("we", "us", "our"), a company registered in England and Wales (company number {COMPANY.number}, registered office {COMPANY.address}, ICO registration number {COMPANY.ico}), operates the ProBook platform at probooking.app and is the data controller for your personal data. This Privacy Policy explains how we collect, use, store, and protect your personal information when you use our services.</p>
         <p>We are committed to protecting your privacy and processing your data in accordance with applicable data protection laws, including the General Data Protection Regulation (GDPR) where applicable.</p>
 
         <h2>2. Information We Collect</h2>
