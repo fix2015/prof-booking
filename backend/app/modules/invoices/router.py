@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 import io
 
+from app.core.money import percent_of, to_pence, to_pounds
 from app.database import get_db
 from app.dependencies import get_current_owner, get_current_user
 from app.modules.invoices.models import Invoice, EarningsSplit
@@ -118,10 +119,10 @@ def generate_invoice(
         SessionModel.starts_at <= datetime.combine(data.period_end, datetime.max.time()),
     ).all()
 
-    total_revenue = sum(s.price or 0 for s in sessions)
+    total_revenue = to_pounds(sum(to_pence(s.price) for s in sessions))
     professional_pct = _get_split_percentage(db, provider_id, data.professional_id)
-    professional_earnings = total_revenue * professional_pct / 100
-    provider_earnings = total_revenue - professional_earnings
+    professional_earnings = percent_of(total_revenue, professional_pct)
+    provider_earnings = to_pounds(to_pence(total_revenue) - to_pence(professional_earnings))
 
     invoice = Invoice(
         provider_id=provider_id,

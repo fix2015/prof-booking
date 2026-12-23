@@ -1,15 +1,15 @@
+import { formatCurrency } from "@/utils/formatters";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookingApi } from "@/api/booking";
-import type { BookingLookupResult } from "@/api/booking";
-import type { BookingConfirmation } from "@/types";
+import { ReviewModal } from "@/components/booking/ReviewModal";
+import type { AnyBooking } from "@/hooks/useClientBookings";
 import { cancelBookingReminders } from "@/lib/reminders";
 import { StatusBadge } from "./StatusBadge";
-import { t } from "@/i18n";
+import { dateLocale, t } from "@/i18n";
+import { parseBookingTime } from "@/utils/reminders";
 import { rebookUrl } from "@/utils/slots";
-
-type AnyBooking = BookingLookupResult | BookingConfirmation;
 
 function getBookingStatus(b: AnyBooking): string {
   return "status" in b ? b.status : "confirmed";
@@ -20,6 +20,7 @@ const CANCELLABLE = new Set(["confirmed", "pending"]);
 const REBOOKABLE = new Set(["completed", "cancelled", "no_show", "confirmed", "pending"]);
 
 export function BookingCard({ b }: { b: AnyBooking }) {
+  const [reviewing, setReviewing] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -38,12 +39,11 @@ export function BookingCard({ b }: { b: AnyBooking }) {
     },
   });
 
-  const dateStr = new Date(b.starts_at).toLocaleDateString("en-US", {
+  const start = parseBookingTime(b.starts_at);
+  const dateStr = start.toLocaleDateString(dateLocale(), {
     weekday: "short", month: "short", day: "numeric",
   });
-  const timeStr = new Date(b.starts_at).toLocaleTimeString("en-US", {
-    hour: "2-digit", minute: "2-digit",
-  });
+  const timeStr = b.starts_at.slice(11, 16);
 
   const providerId = "provider_id" in b ? b.provider_id : undefined;
   const providerAddress = "provider_address" in b ? b.provider_address : undefined;
@@ -148,7 +148,7 @@ export function BookingCard({ b }: { b: AnyBooking }) {
         <span className="ds-caption text-ds-text-muted">#{b.confirmation_code}</span>
         <div className="flex items-center gap-ds-3">
           {b.price != null && (
-            <span className="ds-body-strong text-ds-text-primary">£{b.price}</span>
+            <span className="ds-body-strong text-ds-text-primary">{formatCurrency(b.price)}</span>
           )}
           {REBOOKABLE.has(status) && providerId && (
             <button
@@ -166,8 +166,15 @@ export function BookingCard({ b }: { b: AnyBooking }) {
         </div>
       </div>
 
+      {"status" in b && b.status === "completed" && !b.reviewed && professionalId && (
+        <button type="button" onClick={() => setReviewing(true)} className="h-ds-10 rounded-ds-lg border border-ds-border ds-body-strong text-ds-text-primary">
+          {t("reviews.write_review")}
+        </button>
+      )}
+      {reviewing && <ReviewModal booking={b} onClose={() => setReviewing(false)} />}
+
       {/* Cancel flow */}
-      {CANCELLABLE.has(status) && (
+      {CANCELLABLE.has(status) && start > new Date() && (
         <div className="border-t border-ds-border pt-[8px]">
           {!confirmingCancel ? (
             <button

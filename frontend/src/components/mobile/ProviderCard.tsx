@@ -12,7 +12,7 @@ interface Props {
   saved?: boolean;
   onToggleSave?: (id: number) => void;
   onClick?: (id: number) => void;
-  /** When a service is selected, pass its price here (overrides worker_payment_amount) */
+  /** When a service is selected, pass its price here */
   servicePrice?: number;
   /** First free slots (today/tomorrow) shown as one-tap chips on the list variant. */
   nextSlots?: AvailableSlot[];
@@ -28,6 +28,7 @@ function slotLabel(slot: AvailableSlot): { day: string; time: string } {
 /** Real rating from visible reviews ("New" when there are none) + distance when known. */
 function RatingMeta({ provider }: { provider: Provider }) {
   const count = provider.review_count ?? 0;
+  const badge = provider.is_claimed === false ? t("listing.no_online") : t("providers.new");
   return (
     <>
       {count > 0 && provider.avg_rating != null ? (
@@ -36,7 +37,7 @@ function RatingMeta({ provider }: { provider: Provider }) {
           <span className="ds-caption text-ds-text-muted" aria-hidden>{provider.avg_rating.toFixed(1)} ({count})</span>
         </span>
       ) : (
-        <span className="ds-caption text-ds-text-muted">{t("providers.new")}</span>
+        <span className="ds-caption text-ds-text-muted">{badge}</span>
       )}
       {provider.distance_km != null && (
         <span className="ds-caption text-ds-text-muted">· {t("providers.distance", { km: provider.distance_km < 10 ? provider.distance_km.toFixed(1) : Math.round(provider.distance_km) })}</span>
@@ -68,12 +69,12 @@ function NextSlots({ slots, onSelect }: { slots: AvailableSlot[]; onSelect?: (sl
 }
 
 export function ProviderCard({ provider, variant = "default", saved = false, onToggleSave, onClick, servicePrice, nextSlots, onSlotSelect }: Props) {
-  const displayPrice = servicePrice ?? (provider.worker_payment_amount > 0 ? provider.worker_payment_amount : null);
-  const priceLabel = servicePrice != null ? `£${servicePrice}` : displayPrice != null ? `from £${displayPrice}` : null;
+  // worker_payment_amount is what staff are paid, never a client price
+  const priceLabel = servicePrice != null ? `£${servicePrice}` : null;
   if (variant === "list") {
     return (
       <div
-        className="relative bg-ds-bg-primary rounded-ds-xl shadow-[0px_2px_8px_0px_rgba(0,0,0,0.06)] cursor-pointer active:opacity-90 flex items-center gap-ds-3 px-ds-3 py-[14px] min-h-[100px]"
+        className="relative bg-ds-bg-primary rounded-ds-xl shadow-sm cursor-pointer animate-rise-in transition-shadow hover:shadow-md active:opacity-90 flex items-center gap-ds-3 px-ds-3 py-[14px] min-h-[100px]"
         onClick={() => onClick?.(provider.id)}
       >
         {/* Avatar 72×72 with rounded-lg corners (10px) */}
@@ -87,6 +88,7 @@ export function ProviderCard({ provider, variant = "default", saved = false, onT
         {/* Info */}
         <div className="flex-1 min-w-0 flex flex-col gap-[6px]">
           <p className="ds-body-strong text-ds-text-primary truncate">{provider.name}</p>
+          {provider.address && <p className="ds-caption text-ds-text-secondary truncate">{provider.address}</p>}
           {provider.is_demo && <SampleBadge className="self-start" />}
           {provider.category && (
             <span className="self-start bg-ds-bg-tertiary rounded-ds-xs px-ds-2 py-[3px] ds-badge text-ds-text-secondary">

@@ -9,15 +9,27 @@ from sqlalchemy import and_, func
 from app.core.alerts import notify_admin
 from app.database import get_db
 from app.dependencies import get_current_owner, get_current_admin
-from app.modules.salons.schemas import ProviderCreate, ProviderResponse, ProviderUpdate, ProviderPublic
+from app.modules.salons.claims import create_claim
+from app.modules.salons.models import ProviderClaim
+from app.modules.salons.schemas import (
+    ClaimCreate, ClaimResponse, ProviderCreate, ProviderResponse, ProviderUpdate, ProviderPublic, TownResponse,
+)
 from app.modules.salons.services import (
     list_providers, get_provider_or_404, update_provider, assert_owner_of_provider,
     create_provider_for_owner, get_owner_provider,
 )
+from app.modules.salons.towns import distance_sq_km, get_town_or_404, in_town
 from app.modules.users.models import User
 from app.modules.reviews.services import attach_ratings
 
 router = APIRouter()
+
+
+def _claim_response(claim: ProviderClaim) -> ClaimResponse:
+    return ClaimResponse(
+        id=claim.id, provider_id=claim.provider_id, provider_name=claim.provider.name,
+        status=claim.status, message=claim.message, created_at=claim.created_at,
+    )
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -51,6 +63,8 @@ def search_providers(
     lat: Optional[float] = Query(None, ge=-90, le=90, description="Caller's latitude (distance filter / nearest sort)"),
     lng: Optional[float] = Query(None, ge=-180, le=180, description="Caller's longitude"),
     radius_km: Optional[float] = Query(None, gt=0, le=500, description="Only providers within this distance"),
+    town: Optional[str] = Query(None, description="Only providers in this town (see salons/towns.py)"),
+    business_type: Optional[str] = Query(None, description="Exact provider category, e.g. Nails"),
     skip: int = Query(0, ge=0),
     limit: int = Query(24, le=100),
     db: Session = Depends(get_db),
@@ -61,6 +75,10 @@ def search_providers(
     from app.modules.masters.models import Professional, ProfessionalProvider
 
     query = db.query(Provider).filter(Provider.is_active == True)  # noqa: E712
+    if town:
+        query = query.filter(in_town(get_town_or_404(town)), Provider.is_demo == False)  # noqa: E712
+    if business_type:
+        query = query.filter(Provider.category == business_type)
     search_term = q or address
     if search_term:
         # Split into words and require ALL words to match (across name, address, or professional name)
@@ -160,12 +178,7 @@ def search_providers(
         query = query.filter(Provider.id.in_(db.query(open_ids.c.provider_id)))
     dist_sq = None
     if lat is not None and lng is not None:
-        # Equirectangular approximation in km² — accurate to <1% at city scale and portable (SQLite/Postgres)
-        kx = 111.32 * math.cos(math.radians(lat))
-        dist_sq = (
-            (Provider.latitude - lat) * 111.32 * (Provider.latitude - lat) * 111.32
-            + (Provider.longitude - lng) * kx * (Provider.longitude - lng) * kx
-        )
+        dist_sq = distance_sq_km(lat, lng)
         if radius_km:
             query = query.filter(
                 Provider.latitude.isnot(None), Provider.longitude.isnot(None), dist_sq <= radius_km * radius_km,
@@ -216,6 +229,11 @@ def search_providers(
         )
     elif dist_sq is not None:  # "nearest" (default) when the caller's location is known
         query = query.order_by(Provider.latitude.is_(None), dist_sq, Provider.id)
+    else:  # businesses that take bookings come before unclaimed directory listings
+        order = [~Provider.owner.has()]
+        if town:
+            order.append(func.coalesce(Provider.category, "") != "Nails")
+        query = query.order_by(*order, Provider.id)
     providers = attach_ratings(db, query.offset(skip).limit(limit).all())
     if lat is not None and lng is not None:
         for p in providers:
@@ -224,6 +242,32 @@ def search_providers(
                 if p.latitude is not None and p.longitude is not None else None
             )
     return providers
+
+
+@router.get("/towns/{slug}", response_model=TownResponse)
+def get_town(slug: str, db: Session = Depends(get_db)):
+    """Public: how many businesses a town page lists, by type."""
+    from app.modules.salons.models import Provider
+    town = get_town_or_404(slug)
+    rows = (
+        db.query(Provider.category, func.count(Provider.id))
+        .filter(Provider.is_active == True, Provider.is_demo == False, in_town(town))  # noqa: E712
+        .group_by(Provider.category).order_by(func.count(Provider.id).desc()).all()
+    )
+    return TownResponse(
+        slug=slug.lower(), name=town.name, total=sum(n for _, n in rows), types={c: n for c, n in rows if c},
+    )
+
+
+@router.get("/by-slug/{slug}", response_model=ProviderPublic)
+def get_provider_by_slug(slug: str, db: Session = Depends(get_db)):
+    """Public: the business behind a personal booking page (/@slug)."""
+    from fastapi import HTTPException
+    from app.modules.salons.models import Provider
+    provider = db.query(Provider).filter(Provider.slug == slug.lower(), Provider.is_active == True).first()  # noqa: E712
+    if not provider:
+        raise HTTPException(status_code=404, detail="Provider not found")
+    return attach_ratings(db, provider)
 
 
 @router.get("/categories", response_model=List[str])
@@ -271,6 +315,28 @@ def get_public_providers(
 @router.get("/public/{provider_id}", response_model=ProviderPublic)
 def get_public_provider(provider_id: int, db: Session = Depends(get_db)):
     return attach_ratings(db, get_provider_or_404(db, provider_id))
+
+
+@router.get("/my/claim", response_model=Optional[ClaimResponse])
+def get_my_claim(current_user: User = Depends(get_current_owner), db: Session = Depends(get_db)):
+    """The owner's latest claim on an existing listing, or null."""
+    claim = (
+        db.query(ProviderClaim).filter(ProviderClaim.user_id == current_user.id)
+        .order_by(ProviderClaim.id.desc()).first()
+    )
+    return _claim_response(claim) if claim else None
+
+
+@router.post("/{provider_id}/claim", response_model=ClaimResponse, status_code=201)
+def claim_provider(
+    provider_id: int,
+    data: ClaimCreate,
+    current_user: User = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+):
+    claim = create_claim(db, current_user, provider_id, data.message)
+    db.commit()
+    return _claim_response(claim)
 
 
 @router.get("/my", response_model=ProviderResponse)

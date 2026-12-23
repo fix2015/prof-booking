@@ -19,7 +19,7 @@ function readProfile(): GuestProfile | null {
   }
 }
 
-function readBookings(): BookingConfirmation[] {
+export function readGuestBookings(): BookingConfirmation[] {
   try {
     const raw = localStorage.getItem(BOOKINGS_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -28,9 +28,23 @@ function readBookings(): BookingConfirmation[] {
   }
 }
 
+export function clearGuestStorage() {
+  localStorage.removeItem(PROFILE_KEY);
+  localStorage.removeItem(BOOKINGS_KEY);
+}
+
+/** Bookings are proven by phone + code, so requests go out per phone number. */
+export function codesByPhone(bookings: Pick<BookingConfirmation, "client_phone" | "confirmation_code">[]): [string, string[]][] {
+  const groups = new Map<string, string[]>();
+  for (const b of bookings) groups.set(b.client_phone, [...(groups.get(b.client_phone) ?? []), b.confirmation_code]);
+  // The API takes at most 50 codes per request
+  return [...groups].flatMap(([phone, codes]) =>
+    Array.from({ length: Math.ceil(codes.length / 50) }, (_, i): [string, string[]] => [phone, codes.slice(i * 50, (i + 1) * 50)]));
+}
+
 export function useGuestSession() {
   const [guestProfile, setGuestProfileState] = useState<GuestProfile | null>(readProfile);
-  const [guestBookings, setGuestBookingsState] = useState<BookingConfirmation[]>(readBookings);
+  const [guestBookings, setGuestBookingsState] = useState<BookingConfirmation[]>(readGuestBookings);
 
   const setGuestProfile = useCallback((profile: GuestProfile) => {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
@@ -46,8 +60,7 @@ export function useGuestSession() {
   }, []);
 
   const clearGuestSession = useCallback(() => {
-    localStorage.removeItem(PROFILE_KEY);
-    localStorage.removeItem(BOOKINGS_KEY);
+    clearGuestStorage();
     setGuestProfileState(null);
     setGuestBookingsState([]);
   }, []);

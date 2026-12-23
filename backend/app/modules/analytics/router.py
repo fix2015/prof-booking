@@ -56,7 +56,7 @@ def owner_workers_analytics(
         late_cancels = sum(1 for s in sessions if _st(s) == "CANCELLED" and s.late_cancelled)
         total_minutes = sum(s.duration_minutes for s in completed)
         total_revenue = sum(s.price or 0 for s in completed)
-        professional_pct = pp.payment_amount or 70.0  # treat as percentage if <= 100
+        professional_pct = pp.payment_amount if pp.payment_amount is not None else 70.0  # treat as percentage if <= 100
         professional_earnings = total_revenue * professional_pct / 100 if professional_pct <= 100 else professional_pct * len(completed)
 
         result.append({

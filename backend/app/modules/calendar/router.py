@@ -176,8 +176,8 @@ def google_auth_url(current_user: User = Depends(get_current_user)):
     if not settings.GOOGLE_CLIENT_ID:
         from fastapi import HTTPException
         raise HTTPException(status_code=501, detail="Google Calendar integration not configured")
-    from app.modules.calendar.google_sync import get_auth_url
-    url = get_auth_url(state=str(current_user.id))
+    from app.modules.calendar.google_sync import get_auth_url, sign_oauth_state
+    url = get_auth_url(state=sign_oauth_state(current_user.id))
     return {"auth_url": url}
 
 
@@ -188,21 +188,20 @@ def google_callback(
     db: Session = Depends(get_db),
 ):
     """OAuth2 callback — Google redirects here after user consent."""
-    from app.modules.calendar.google_sync import exchange_code, save_tokens
+    from app.modules.calendar.google_sync import exchange_code, read_oauth_state, save_tokens
 
     # Derive frontend URL from redirect URI (same domain, no /api path)
     from urllib.parse import urlparse
     parsed = urlparse(settings.GOOGLE_REDIRECT_URI)
     base_url = f"{parsed.scheme}://{parsed.netloc}"
 
+    user_id = read_oauth_state(state)
+    if user_id is None:
+        return RedirectResponse(f"{base_url}/calendar?google=error")
     try:
         token_data = exchange_code(code)
     except Exception as e:
         logger.error("Google OAuth code exchange failed: %s", e)
-        return RedirectResponse(f"{base_url}/calendar?google=error")
-    try:
-        user_id = int(state)
-    except ValueError:
         return RedirectResponse(f"{base_url}/calendar?google=error")
     save_tokens(db, user_id, token_data)
     return RedirectResponse(f"{base_url}/calendar?google=connected")

@@ -2,7 +2,7 @@ import json
 import logging
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -12,21 +12,24 @@ from app.modules.auth.schemas import (
     LoginRequest, TokenResponse, RefreshRequest,
     OwnerRegisterRequest, ProfessionalRegisterRequest, ClientRegisterRequest,
     SocialLoginRequest, SocialTokenResponse, ProvidersResponse, SetPasswordRequest,
+    ForgotPasswordRequest, ResetPasswordRequest,
 )
 from app.modules.auth import social
 from app.config import settings
 from app.core.alerts import notify_admin
+from app.core.attempts import check_attempts, record_failed_attempt
 from app.modules.auth.services import (
     authenticate_user, create_access_token, create_refresh_token,
-    refresh_access_token, revoke_all_tokens,
+    refresh_access_token, reset_password, revoke_all_tokens, send_password_reset,
 )
 from app.modules.users.models import AuthIdentity, AuthProvider, User, UserRole
 from app.modules.users.services import create_user, get_user_by_email, hash_password, verify_password
 from app.modules.users.schemas import UserCreate
+from app.modules.salons.claims import create_claim
 from app.modules.salons.services import create_provider_for_owner
-from app.modules.masters.services import create_professional_profile
+from app.modules.masters.services import add_owner_to_team, create_professional_profile
 from app.modules.masters.models import ProfessionalProvider, ProfessionalStatus
-from app.modules.invites.services import consume_invite
+from app.modules.invites.services import consume_invite, validate_invite_token
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -75,15 +78,23 @@ def register_owner(data: OwnerRegisterRequest, db: Session = Depends(get_db)):
             phone=data.phone,
             password=data.password,
             role=UserRole.PROVIDER_OWNER,
+            name=data.name,
         ),
+        commit=False,
     )
-    create_provider_for_owner(
-        db,
-        owner_user=user,
-        provider_name=data.provider_name,
-        provider_address=data.provider_address,
-        worker_payment_amount=data.worker_payment_amount,
-    )
+    if data.claim_provider_id is not None:
+        create_claim(db, user, data.claim_provider_id)
+    else:
+        create_provider_for_owner(
+            db,
+            owner_user=user,
+            provider_name=data.provider_name.strip(),
+            provider_address=(data.provider_address or "").strip(),
+            worker_payment_amount=data.worker_payment_amount,
+            phone=data.phone,
+        )
+        if data.works_there:
+            add_owner_to_team(db, user, (data.name or "").strip() or data.provider_name.strip())
     notify_admin(f"🎉 New sign-up: owner {user.email}")
     access_token = create_access_token(user)
     refresh_token = create_refresh_token(db, user)
@@ -97,6 +108,7 @@ def register_owner(data: OwnerRegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/register/professional", response_model=TokenResponse, status_code=201)
 def register_professional(data: ProfessionalRegisterRequest, db: Session = Depends(get_db)):
+    invite = validate_invite_token(db, data.invite_token) if data.invite_token else None  # before creating anything
     user = create_user(
         db,
         UserCreate(
@@ -104,11 +116,11 @@ def register_professional(data: ProfessionalRegisterRequest, db: Session = Depen
             phone=data.phone,
             password=data.password,
             role=UserRole.PROFESSIONAL,
+            name=data.name,
         ),
+        commit=False,
     )
-    provider_id = None
-    if data.invite_token:
-        provider_id = consume_invite(db, data.invite_token, user)
+    provider_id = consume_invite(invite, user) if invite else None
 
     professional = create_professional_profile(
         db,
@@ -117,6 +129,10 @@ def register_professional(data: ProfessionalRegisterRequest, db: Session = Depen
         phone=data.phone,
         social_links=data.social_links or {},
         provider_id=provider_id,
+        # The owner already chose this person; anyone else holding the link still needs approval
+        provider_status=(
+            ProfessionalStatus.ACTIVE if invite and invite.invited_email == user.email else ProfessionalStatus.PENDING
+        ),
     )
 
     # Self-selected providers (without invite) — create PENDING requests
@@ -152,6 +168,7 @@ def register_client(data: ClientRegisterRequest, db: Session = Depends(get_db)):
         phone=data.phone,
         password=data.password,
         role=UserRole.CLIENT,
+        name=data.name,
     ))
     notify_admin(f"🎉 New sign-up: client {user.email}")
     access_token = create_access_token(user)
@@ -174,7 +191,24 @@ def register_master(data: ProfessionalRegisterRequest, db: Session = Depends(get
 
 @router.get("/providers", response_model=ProvidersResponse)
 def providers():
-    return social.provider_status()
+    return {**social.provider_status(), "password_reset": settings.EMAIL_CONFIGURED}
+
+
+@router.post("/password/forgot", status_code=202)
+def forgot_password(data: ForgotPasswordRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Always 202, so the answer does not reveal which emails have an account."""
+    key = f"forgot:{data.email.lower()}"
+    check_attempts(key)
+    record_failed_attempt(key)
+    user = get_user_by_email(db, data.email)
+    if user and user.is_active:
+        background.add_task(send_password_reset, user)
+    return {"ok": True}
+
+
+@router.post("/password/reset", status_code=204)
+def reset_password_endpoint(data: ResetPasswordRequest, db: Session = Depends(get_db)):
+    reset_password(db, data.token, data.password)
 
 
 def _save_apple_refresh_token(db: Session, identity: AuthIdentity, refresh_token: str | None, client_id: str) -> None:

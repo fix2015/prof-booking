@@ -1,5 +1,5 @@
-from pydantic import BaseModel, EmailStr, field_validator
-from typing import Optional
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from typing import List, Optional
 from datetime import datetime
 
 
@@ -7,8 +7,8 @@ class PublicBookingRequest(BaseModel):
     provider_id: int
     service_id: int
     professional_id: Optional[int] = None
-    client_name: str
-    client_phone: str
+    client_name: str = Field(max_length=255)
+    client_phone: str = Field(max_length=30)
     client_email: Optional[EmailStr] = None
     client_notes: Optional[str] = None
     starts_at: datetime
@@ -58,9 +58,16 @@ class BookingLookupResponse(BaseModel):
     ends_at: datetime
     price: Optional[float]
     status: str
+    reviewed: bool = False
     cancellation_reason: Optional[str]
     confirmation_code: str
     created_at: datetime
+
+
+class BookingFindRequest(BaseModel):
+    """A guest proves each booking with its confirmation code; the phone alone is not a secret."""
+    phone: str = Field(min_length=1, max_length=30)
+    codes: List[str] = Field(min_length=1, max_length=50)
 
 
 class BookingCancelRequest(BaseModel):

@@ -1,14 +1,16 @@
+import { formatCurrency } from "@/utils/formatters";
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useParams, Navigate, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePublicProvider } from "@/hooks/useSalon";
 import { useProviderProfessionalsPublic } from "@/hooks/useMaster";
 import { useAvailability, useAvailableDates, useCreateBooking } from "@/hooks/useBooking";
 import { servicesApi } from "@/api/services";
+import { PoweredBy } from "@/features/site/PoweredBy";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { MobileAvatar } from "@/components/mobile/MobileAvatar";
 import { TimeSlotButton } from "@/components/mobile/TimeSlotButton";
-import { t } from "@/i18n";
+import { dateLocale, t } from "@/i18n";
 import { useGuestSession } from "@/hooks/useGuestSession";
 import { useAuthContext } from "@/context/AuthContext";
 import type { Service, Professional, AvailableSlot, BookingConfirmation } from "@/types";
@@ -39,6 +41,8 @@ function getDaysInMonth(year: number, month: number): Date[] {
   }
   return days;
 }
+
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7]; // 1 January 2024 was a Monday
 
 export function PublicBookingPage() {
   const { providerId } = useParams<{ providerId: string }>();
@@ -133,6 +137,7 @@ export function PublicBookingPage() {
   }, [prefill, step, slots, slotsFetching, slotsFetched]);
 
   const createBooking = useCreateBooking();
+  const [slotTaken, setSlotTaken] = useState(false);
   const keyboardOpen = useKeyboardInset() > 0;
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [reminders, setReminders] = useState<ReminderResult | null>(null);
@@ -162,6 +167,7 @@ export function PublicBookingPage() {
 
   async function handleConfirm() {
     if (!selectedService || !selectedSlot) return;
+    setSlotTaken(false);
     const startsAt = `${selectedSlot.slot_date}T${selectedSlot.start_time}`;
     createBooking.mutate(
       {
@@ -177,8 +183,10 @@ export function PublicBookingPage() {
       },
       {
         onSuccess: (confirmation) => {
-          setGuestProfile({ name: form.name, phone: form.phone, email: form.email });
-          addGuestBooking(confirmation);
+          if (!isAuthenticated) {
+            setGuestProfile({ name: form.name, phone: form.phone, email: form.email });
+            addGuestBooking(confirmation);
+          }
           queryClient.invalidateQueries({ queryKey: ["client-bookings"] });
           queryClient.invalidateQueries({ queryKey: ["availability"] });
           queryClient.invalidateQueries({ queryKey: ["available-dates"] });
@@ -186,8 +194,10 @@ export function PublicBookingPage() {
           window.scrollTo(0, 0);
           void scheduleBookingReminders(confirmation).then(setReminders);
         },
-        onError: () => {
-          // Slot was already booked — refetch availability to remove stale slots
+        onError: (err) => {
+          // Anything but "just taken" stays on this step with its message, so typed details are not lost
+          if ((err as { response?: { status?: number } }).response?.status !== 409) return;
+          setSlotTaken(true);
           queryClient.invalidateQueries({ queryKey: ["availability"] });
           queryClient.invalidateQueries({ queryKey: ["available-dates"] });
           setSelectedSlot(null);
@@ -206,6 +216,8 @@ export function PublicBookingPage() {
     t("booking.step.confirm"),
   ];
 
+  if (provider?.is_claimed === false) return <Navigate to={`/providers/${id}`} replace />; // not bookable here
+
   if (confirmation) {
     return (
       <div className="max-w-[768px] mx-auto min-h-screen flex flex-col bg-ds-bg-secondary">
@@ -218,6 +230,10 @@ export function PublicBookingPage() {
   return (
     <div className="max-w-[768px] mx-auto min-h-screen flex flex-col bg-ds-bg-secondary">
       <AppHeader variant="back-title" title={t("booking.book_title")} onBack={handleBack} />
+
+      {slotTaken && step === 4 && (
+        <p role="alert" className="px-ds-4 py-ds-3 ds-body text-ds-feedback-error bg-ds-feedback-error-bg">{t("booking.err.taken")}</p>
+      )}
 
       {/* Progress indicator */}
       <div className="bg-ds-bg-primary px-ds-4 py-ds-3 border-b border-ds-border flex gap-ds-1">
@@ -249,7 +265,7 @@ export function PublicBookingPage() {
             )}
           </div>
           <button
-            onClick={() => navigate(`/providers/${id}`)}
+            onClick={() => navigate(provider.slug ? `/@${provider.slug}` : `/providers/${id}`)}
             className="ds-caption text-ds-interactive flex-shrink-0"
           >
             {t("booking.view")}
@@ -293,7 +309,7 @@ export function PublicBookingPage() {
                     </p>
                   </div>
                   <p className={`ds-body-strong ${selectedService?.id === service.id ? "text-ds-text-inverse" : "text-ds-text-primary"}`}>
-                    £{service.price}
+                    {formatCurrency(service.price)}
                   </p>
                 </button>
               ))
@@ -353,7 +369,7 @@ export function PublicBookingPage() {
                 className="w-8 h-8 flex items-center justify-center text-ds-text-secondary"
               >‹</button>
               <span className="ds-body-strong text-ds-text-primary">
-                {new Date(calMonth.year, calMonth.month).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                {new Date(calMonth.year, calMonth.month).toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })}
               </span>
               <button aria-label={t("booking.next_month")}
                 onClick={() => setCalMonth((m) => { const d = new Date(m.year, m.month + 1); return { year: d.getFullYear(), month: d.getMonth() }; })}
@@ -361,12 +377,12 @@ export function PublicBookingPage() {
               >›</button>
             </div>
             <div className="grid grid-cols-7 gap-[2px]">
-              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+              {WEEKDAYS.map((n) => new Date(2024, 0, n).toLocaleDateString(dateLocale(), { weekday: "short" })).map((d) => (
                 <div key={d} className="text-center ds-caption text-ds-text-secondary py-[4px]">{d}</div>
               ))}
             </div>
             <div className="grid grid-cols-7 gap-[2px]">
-              {Array.from({ length: calDays[0].getDay() }, (_, i) => <div key={`e-${i}`} />)}
+              {Array.from({ length: (calDays[0].getDay() + 6) % 7 }, (_, i) => <div key={`e-${i}`} />)}
               {calDays.map((day) => {
                 const dateStr = formatDate(day);
                 const isPast = day < new Date(formatDate(today));
@@ -396,7 +412,7 @@ export function PublicBookingPage() {
           <div className="flex flex-col gap-ds-3">
             <p className="ds-h4 text-ds-text-primary mb-ds-1">{t("booking.select_time_heading")}</p>
             <p className="ds-caption text-ds-text-secondary">
-              {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+              {new Date(selectedDate + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "long", month: "long", day: "numeric" })}
             </p>
             {slots.length === 0 ? (
               <div className="text-center py-ds-8">
@@ -445,7 +461,7 @@ export function PublicBookingPage() {
               {selectedService && (
                 <div className="flex justify-between border-t border-ds-border pt-ds-2">
                   <span className="ds-body-strong text-ds-text-primary">{t("booking.summary_total")}</span>
-                  <span className="ds-body-strong text-ds-text-primary">£{selectedService.price}</span>
+                  <span className="ds-body-strong text-ds-text-primary">{formatCurrency(selectedService.price)}</span>
                 </div>
               )}
             </div>
@@ -523,6 +539,7 @@ export function PublicBookingPage() {
           )}
         </div>
       )}
+      <PoweredBy />
     </div>
   );
 }

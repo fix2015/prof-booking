@@ -4,14 +4,15 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from app.database import get_db
-from app.dependencies import get_current_owner, get_current_user
+from app.dependencies import get_current_owner, get_current_user, get_optional_user
 from app.modules.reviews.models import Review, ReviewReport, ReviewReportReason
 from app.modules.reviews.schemas import (
     ReviewCreate, ReviewResponse, ReviewStats, ReviewReportCreate, ReviewReportResponse,
 )
-from app.modules.reviews.services import visible
+from app.modules.reviews.services import get_reviewable_booking, visible
+from app.modules.salons.services import assert_owner_of_provider
+from app.modules.sessions.models import Session as BookingSession
 from app.modules.users.models import User
-from app.modules.masters.models import ProfessionalProvider, ProfessionalStatus
 
 router = APIRouter()
 
@@ -19,39 +20,27 @@ router = APIRouter()
 @router.post("/", response_model=ReviewResponse, status_code=201)
 def create_review(
     data: ReviewCreate,
+    current_user: Optional[User] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Public endpoint — client submits a review after their session."""
-    # Avoid duplicate reviews for the same session
-    if data.session_id:
-        existing = db.query(Review).filter(Review.session_id == data.session_id).first()
-        if existing:
-            raise HTTPException(status_code=409, detail="Review already submitted for this session")
-
-    # Resolve provider_id from the professional's active provider if not supplied
-    provider_id = data.provider_id
-    if not provider_id:
-        pp = db.query(ProfessionalProvider).filter(
-            ProfessionalProvider.professional_id == data.professional_id,
-            ProfessionalProvider.status == ProfessionalStatus.ACTIVE,
-        ).first()
-        if pp:
-            provider_id = pp.provider_id
-        else:
-            raise HTTPException(status_code=400, detail="Cannot determine provider for this professional")
-
+    """One review per completed booking, by the person who booked it."""
+    booking = get_reviewable_booking(db, data, current_user)
     review = Review(
-        session_id=data.session_id,
-        professional_id=data.professional_id,
-        provider_id=provider_id,
-        client_name=data.client_name,
-        client_phone=data.client_phone,
+        session_id=booking.id,
+        professional_id=booking.professional_id,
+        provider_id=booking.provider_id,
+        client_name=(data.client_name or "").strip() or booking.client_name,
+        client_phone=booking.client_phone,
         rating=data.rating,
         comment=data.comment,
         images=(data.images or [])[:3],  # cap at 3
     )
     db.add(review)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # sent twice at the same moment
+        db.rollback()
+        raise HTTPException(status_code=409, detail="You have already reviewed this visit")
     db.refresh(review)
 
     # Create in-app notification for the professional and provider
@@ -62,7 +51,7 @@ def create_review(
         if review.comment:
             body += f' — "{review.comment[:100]}"'
         db.add(Notification(
-            session_id=data.session_id,
+            session_id=review.session_id,
             notification_type=NotificationType.SMS_CONFIRMATION,
             recipient=review.client_phone or "app",
             subject="New Review",
@@ -81,6 +70,16 @@ def create_review(
         pass  # Non-critical
 
     return review
+
+
+@router.get("/mine", response_model=List[ReviewResponse])
+def my_reviews(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Reviews the signed-in client wrote about their own bookings."""
+    return (
+        db.query(Review).join(BookingSession, BookingSession.id == Review.session_id)
+        .filter(BookingSession.client_user_id == current_user.id)
+        .order_by(Review.created_at.desc()).limit(100).all()
+    )
 
 
 @router.get("/", response_model=List[ReviewResponse])
@@ -139,6 +138,7 @@ def toggle_review_publish(
     review = db.query(Review).filter(Review.id == review_id).first()
     if not review:
         raise HTTPException(status_code=404, detail="Review not found")
+    assert_owner_of_provider(db, current_user, review.provider_id)
     review.is_published = published
     db.commit()
     return {"ok": True}

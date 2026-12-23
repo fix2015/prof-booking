@@ -128,7 +128,7 @@ Vite dev server proxies `/api/*` to `http://localhost:8000`.
 - `<MobileLayout>` — consumer-facing tab bar (bottom nav). Routes: `/` (SalonSelectorPage), `/map`, `/saved`, `/me` (UserProfilePage). No auth required.
 - `<AppLayout>` — authenticated B2B dashboard shell. Routes: `/dashboard`, `/calendar`, `/sessions`, `/professionals`, `/services`, `/reports`, `/notifications`, `/reviews`, `/analytics/owner`, `/analytics/professional`, `/invoices`, `/clients`, `/clients/:clientId`, `/admin`, `/profile/professional`, `/profile/provider`.
 
-Routes without a layout wrapper: `/login`, `/help`, `/providers/:providerId`, `/professionals/:professionalId`, `/book/:providerId`, `/profile/client`, `/reviews/client`, `/bookings/client`, `/discover`, `/find-providers`, `/find-professionals`, `/professionals/:professionalId/split`.
+Routes without a layout wrapper: `/login`, `/reset-password`, `/business` (landing page for owners), `/help`, `/providers/:providerId`, `/professionals/:professionalId`, `/book/:providerId`, `/profile/client`, `/reviews/client`, `/bookings/client`, `/discover`, `/find-providers`, `/find-professionals`, `/professionals/:professionalId/split`.
 
 `DashboardRouter` dispatches based on role: `provider_owner` → `OwnerDashboardPage`, `platform_admin` → `AdminPanelPage`, else `MasterDashboardPage`.
 
@@ -157,6 +157,19 @@ POST /api/v1/payments/checkout → create Stripe Checkout Session → return che
 Client redirects to Stripe hosted page
 POST /api/v1/payments/webhook ← Stripe posts on success/failure → updates session status
 ```
+
+### Sign-up, listings and bookings: rules to keep
+
+- **Unclaimed listings** (`is_claimed=false`, imported by `scrape-uk-businesses.yml`) can't be booked and show no services or prices. An owner claims one through `/business` or the listing page, and an admin approves it in the admin panel (`salons/claims.py`). Approval removes `import_source`, so the importer no longer touches the row.
+- **An owner who takes clients** has a professional profile on the same account (`works_there` at sign-up, or `POST /professionals/me/own-provider`). Only ACTIVE professionals can publish hours.
+- **Bookings are private.** A phone number alone never reveals one: guests need phone + confirmation code (`POST /booking/find`), and signed-in clients see bookings linked by `client_user_id`. Guest bookings move to the account in `AuthContext.login`.
+- **Short addresses:** `/:handle` (`HandlePage`) serves `/@slug`, a business's own booking page (`providers.slug`, set at sign-up or claim, editable by the owner), and `/luton`, a town page. Towns are listed twice: `salons/towns.py` and `frontend/src/lib/towns.ts`. Discover opens on `HOME_TOWN`.
+- **Town listings** come from `backend/scripts/scraper/import_town.py` (OpenStreetMap, facts only, credit required on the page). To remove a business on request, Freeze it: a deleted one is imported again. Invitation cards: `/print/claim/:id`, desk cards: `/print/book/:slug`.
+- **Email** goes through Resend: `RESEND_API_KEY` alone turns on sending (over SMTP, `core/email.py`). Mail to `hello@probooking.app` arrives at the `POST /email/inbound` webhook (`modules/inbound`) and is forwarded to `CONTACT_FORWARD_TO`.
+- **Sample reviews** (`is_demo`) are never shown or counted (`reviews/services.py:visible`).
+- **Reviews need a completed booking.** One per booking, by the signed-in client it belongs to or a guest with its phone + confirmation code (`reviews/services.py`). The form opens from the booking card in My bookings; provider and professional pages only show reviews.
+- **Times and money:** booking times are naive UK-local, so use `app/core/clock.py`. Do arithmetic in pence with `app/core/money.py`. `worker_payment_amount` is staff pay, never a client price.
+- Password reset is offered only when SMTP is configured (`GET /auth/providers` → `password_reset`).
 
 ### Async Jobs
 
@@ -192,7 +205,7 @@ sudo docker compose -f /opt/prof-booking/infra/docker-compose.prod.yml logs --ta
 
 ## Database Migrations (Alembic)
 
-Versions live in `backend/alembic/versions/`. Files are numbered `0001_`, `0002_`, etc. (one exception: `ec54709d7c95` sits between `0001` and `0002`). Current head: `0022`. Run `alembic history` to see the full chain.
+Versions live in `backend/alembic/versions/`. Files are numbered `0001_`, `0002_`, etc. (one exception: `ec54709d7c95` sits between `0001` and `0002`). Current head: `0025`. Run `alembic history` to see the full chain.
 
 When creating a new migration: `cd backend && alembic revision --autogenerate -m "description"` — then rename the file to follow the `NNNN_description.py` convention and set `down_revision` to the previous head.
 

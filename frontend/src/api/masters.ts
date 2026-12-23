@@ -26,7 +26,7 @@ export const professionalsApi = {
   getById: (id: number) => apiClient.get<Professional>(`/professionals/${id}`).then((r) => r.data),
 
   getStats: (id: number) =>
-    apiClient.get<{ today_sessions: number; week_sessions: number; completed_sessions: number; total_revenue: number }>(
+    apiClient.get<{ today_sessions: number; week_sessions: number; completed_sessions: number }>(
       `/professionals/${id}/stats`
     ).then((r) => r.data),
 
@@ -54,6 +54,10 @@ export const professionalsApi = {
 
   deletePhoto: (photoId: number) =>
     apiClient.delete(`/professionals/me/photos/${photoId}`),
+
+  /** Owner who also takes clients: joins their own team so they can publish working hours. */
+  joinOwnProvider: () =>
+    apiClient.post<ProfessionalProvider>("/professionals/me/own-provider").then((r) => r.data),
 
   attachToProvider: (providerId: number) =>
     apiClient.post<ProfessionalProvider>(`/professionals/me/providers/${providerId}`).then((r) => r.data),

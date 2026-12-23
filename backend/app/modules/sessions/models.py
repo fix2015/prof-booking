@@ -25,6 +25,9 @@ class Session(Base):
     professional_id = Column(Integer, ForeignKey("professionals.id", ondelete="SET NULL"), nullable=True)
     service_id = Column(Integer, ForeignKey("services.id", ondelete="SET NULL"), nullable=True)
 
+    # Set when a signed-in client books, or later claims the booking with its confirmation code
+    client_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+
     # Client info (no account required)
     client_name = Column(String(255), nullable=False)
     client_phone = Column(String(30), nullable=False)
@@ -57,7 +60,8 @@ class Session(Base):
     provider = relationship("Provider", back_populates="sessions")
     professional = relationship("Professional", back_populates="sessions")
     service = relationship("Service", back_populates="sessions")
-    payment = relationship("Payment", back_populates="session", uselist=False)
+    payments = relationship("Payment", back_populates="session")
+    review = relationship("Review", uselist=False, viewonly=True)
     notifications = relationship("Notification", back_populates="session")
 
     __table_args__ = (

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
@@ -11,6 +12,13 @@ class Settings(BaseSettings):
     APP_SECRET_KEY: str
     APP_DEBUG: bool = False
     APP_ALLOWED_ORIGINS: str = "http://localhost:5173"
+
+    # Public web address, used for links in emails (invites, password reset)
+    PUBLIC_APP_URL: str = "https://probooking.app"
+
+    @property
+    def EMAIL_CONFIGURED(self) -> bool:
+        return bool(self.SMTP_HOST and self.SMTP_USER)
 
     # Capacitor web views of the iOS / Android apps
     NATIVE_APP_ORIGINS: List[str] = ["capacitor://localhost", "https://localhost"]
@@ -46,8 +54,21 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    EMAIL_FROM: str = "noreply@probooking.com"
-    EMAIL_FROM_NAME: str = "NailSalon Platform"
+    EMAIL_FROM: str = "hello@probooking.app"
+    EMAIL_FROM_NAME: str = "ProBook"
+
+    # Resend: the key alone turns on sending; with the other two, mail to CONTACT_EMAIL is forwarded (modules/inbound)
+    RESEND_API_KEY: str = ""
+    RESEND_WEBHOOK_SECRET: str = ""
+    CONTACT_EMAIL: str = "hello@probooking.app"
+    CONTACT_FORWARD_TO: str = ""
+
+    @model_validator(mode="after")
+    def _send_through_resend(self):
+        if self.RESEND_API_KEY and not self.SMTP_USER:
+            self.SMTP_HOST, self.SMTP_PORT = "smtp.resend.com", 587
+            self.SMTP_USER, self.SMTP_PASSWORD = "resend", self.RESEND_API_KEY
+        return self
 
     # Telegram Bot
     TELEGRAM_BOT_TOKEN: str = ""

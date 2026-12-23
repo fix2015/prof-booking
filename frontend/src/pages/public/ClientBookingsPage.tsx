@@ -1,41 +1,14 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useAuthContext } from "@/context/AuthContext";
-import { useGuestSession } from "@/hooks/useGuestSession";
-import { bookingApi, BookingLookupResult } from "@/api/booking";
+import { useClientBookings } from "@/hooks/useClientBookings";
+import { FindBookingForm } from "@/components/booking/FindBookingForm";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { BookingCard } from "@/components/mobile/BookingCard";
 import { t } from "@/i18n";
-import type { BookingConfirmation } from "@/types";
-
-type AnyBooking = BookingLookupResult | BookingConfirmation;
-
-function getStatus(b: AnyBooking): string {
-  return "status" in b ? b.status : "confirmed";
-}
-
 export function ClientBookingsPage() {
   const navigate = useNavigate();
-  const { user, isAuthenticated, role } = useAuthContext();
-  const { guestProfile, guestBookings } = useGuestSession();
-  const isClient = isAuthenticated && role === "client";
-
-  const lookupPhone = isClient ? user?.phone : guestProfile?.phone;
-  const { data: apiBookings = [], isLoading } = useQuery<BookingLookupResult[]>({
-    queryKey: ["client-bookings", lookupPhone],
-    queryFn: () => bookingApi.lookupByPhone(lookupPhone!),
-    enabled: !!lookupPhone,
-    staleTime: 0,
-  });
-
-  const allBookings: AnyBooking[] = apiBookings.length > 0 ? apiBookings : guestBookings;
-  const now = new Date();
-  const upcoming = allBookings
-    .filter((b) => new Date(b.starts_at) >= now && getStatus(b) !== "cancelled")
-    .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
-  const past = allBookings
-    .filter((b) => new Date(b.starts_at) < now || getStatus(b) === "cancelled")
-    .sort((a, b) => new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime());
+  const { isAuthenticated } = useAuthContext();
+  const { upcoming, past, isLoading, addGuestBooking } = useClientBookings();
 
   const totalCount = upcoming.length + past.length;
   const upcomingCount = upcoming.length;
@@ -98,6 +71,12 @@ export function ClientBookingsPage() {
               <BookingCard key={b.confirmation_code} b={b} />
             ))}
           </div>
+        </div>
+      )}
+
+      {!isAuthenticated && !isLoading && (
+        <div className="my-ds-4">
+          <FindBookingForm onFound={addGuestBooking} />
         </div>
       )}
     </div>

@@ -84,7 +84,7 @@ jobs:
           cur = conn.cursor()
 
           # 1. Clean old imports
-          cur.execute(\"SELECT id FROM providers WHERE email LIKE '%%probook-demo%%' OR settings::text LIKE '%%scraped-uk-import%%'\")
+          cur.execute(\"SELECT id FROM providers p WHERE (email LIKE '%%probook-demo%%' OR settings::text LIKE '%%scraped-uk-import%%') AND NOT EXISTS (SELECT 1 FROM provider_owners o WHERE o.provider_id = p.id) AND NOT EXISTS (SELECT 1 FROM provider_claims c WHERE c.provider_id = p.id AND c.status = 'pending')\")
           ids = [r[0] for r in cur.fetchall()]
           if ids:
               id_list = ','.join(str(i) for i in ids)
@@ -101,28 +101,30 @@ jobs:
           with open('/tmp/scraped_businesses.json') as f:
               businesses = json.load(f).get('businesses', [])
 
-          SVCS = [('Gel Manicure',45,35),('Acrylic Full Set',90,55),('Gel Pedicure',50,40),('Nail Art Design',60,45),('Dip Powder Manicure',45,38),('French Manicure',40,30),('Shellac Manicure',35,28),('Nail Extensions',75,50),('Classic Manicure',30,22),('Classic Pedicure',40,28),('Nail Removal',20,15),('Nail Repair',20,12),('Infill Acrylic',60,40),('Chrome Powder Nails',50,42),('Ombre Nails',60,48),('Builder Gel Overlay',50,38),('Cuticle Care Treatment',25,18),('3D Nail Art',75,55),('Luxury Manicure & Spa',60,50),('Polygel Application',70,52),('Hard Gel Nails',65,45),('Russian Manicure',50,35),('Nail Stamping Art',45,32),('Encapsulated Nail Art',70,58),('Paraffin Wax Treatment',30,25)]
+          # Listings carry only facts from OpenStreetMap: no invented services, prices or stock logos.
+          # Businesses that were claimed (or have a claim waiting) are kept, not re-imported.
+          cur.execute('SELECT lower(name), lower(coalesce(address, %s)) FROM providers', ('',))
+          existing = set(cur.fetchall())
+          # Same place under another address (town directories from import_town.py, claimed listings)
+          cur.execute(\"SELECT settings->>'osm_id' FROM providers\")
+          known_osm = {r[0] for r in cur.fetchall()}
           created = 0
           for b in businesses:
               if not b.get('name'): continue
-              slug = b['name'].lower().replace(' ','').replace('&','')[:20]
-              logo = b.get('logo_url') or f'https://picsum.photos/seed/{slug}/200/200'
+              if b.get('osm_id') and b['osm_id'] in known_osm: continue
+              if (b['name'].lower(), (b.get('address') or '').lower()) in existing: continue
+              logo = b.get('logo_url')
               settings = json.dumps({'osm_id':b.get('osm_id',''),'import_source':'scraped-uk-import','source':'openstreetmap','website':b.get('website',''),'opening_hours':b.get('opening_hours',[])})
               cur.execute(
-                  'INSERT INTO providers (name,address,phone,email,description,logo_url,category,latitude,longitude,is_active,worker_payment_amount,deposit_percentage,settings,created_at,updated_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,true,0,10,%s,NOW(),NOW()) RETURNING id',
+                  'INSERT INTO providers (name,address,phone,email,description,logo_url,category,latitude,longitude,is_active,worker_payment_amount,deposit_percentage,settings,created_at,updated_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,true,0,10,%s,NOW(),NOW())',
                   (b['name'],b.get('address'),b.get('phone'),b.get('email'),b.get('description',''),logo,b.get('category','Beauty & Nails'),b.get('latitude'),b.get('longitude'),settings)
               )
-              pid = cur.fetchone()[0]
-              for sn,dur,price in SVCS:
-                  cur.execute('INSERT INTO services (name,duration_minutes,price,is_active,created_at,updated_at) VALUES (%s,%s,%s,true,NOW(),NOW()) RETURNING id',(sn,dur,price))
-                  sid = cur.fetchone()[0]
-                  cur.execute('INSERT INTO service_providers (service_id,provider_id) VALUES (%s,%s)',(sid,pid))
               created += 1
               if created % 50 == 0:
                   conn.commit()
                   print(f'  {created} providers imported...')
           conn.commit()
-          print(f'Imported {created} providers with {created*len(SVCS)} services')
+          print(f'Imported {created} providers')
           cur.close()
           conn.close()
           "

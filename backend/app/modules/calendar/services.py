@@ -6,10 +6,17 @@ from typing import List, Optional
 from app.modules.calendar.models import WorkSlot
 from app.modules.calendar.schemas import WorkSlotCreate, WeeklyScheduleCopy, AvailableSlot, PeriodCopy
 from app.modules.sessions.models import Session as BookingSession, SessionStatus
-from app.modules.masters.models import Professional
+from app.modules.masters.models import Professional, ProfessionalProvider, ProfessionalStatus
+from app.core.clock import salon_now
 
 
 def create_work_slot(db: Session, professional_id: int, data: WorkSlotCreate) -> WorkSlot:
+    if not db.query(ProfessionalProvider.id).filter(
+        ProfessionalProvider.professional_id == professional_id,
+        ProfessionalProvider.provider_id == data.provider_id,
+        ProfessionalProvider.status == ProfessionalStatus.ACTIVE,
+    ).first():
+        raise HTTPException(status_code=403, detail="You are not an active professional at this provider")
     # Check overlap
     overlap = (
         db.query(WorkSlot)
@@ -88,8 +95,10 @@ def copy_weekly_schedule(db: Session, professional_id: int, data: WeeklySchedule
                 ),
             )
             created += 1
-        except HTTPException:
-            pass  # Skip overlaps
+        except HTTPException as exc:
+            if exc.status_code != 409:
+                raise
+            # Skip overlaps
     return created
 
 
@@ -115,9 +124,24 @@ def copy_period_schedule(db: Session, professional_id: int, data: PeriodCopy) ->
                 ),
             )
             created += 1
-        except HTTPException:
-            pass  # Skip overlaps silently
+        except HTTPException as exc:
+            if exc.status_code != 409:
+                raise
+            # Skip overlaps silently
     return created
+
+
+def get_blocked_periods(db: Session, professional_ids: List[int], date_from: date, date_to: date) -> list:
+    """(professional_id, start, end) of times blocked by the Google Calendar sync, at any provider."""
+    return [
+        (ws.professional_id, datetime.combine(ws.slot_date, ws.start_time), datetime.combine(ws.slot_date, ws.end_time))
+        for ws in db.query(WorkSlot).filter(
+            WorkSlot.professional_id.in_(professional_ids),
+            WorkSlot.slot_date >= date_from,
+            WorkSlot.slot_date <= date_to,
+            WorkSlot.is_available == False,  # noqa: E712
+        )
+    ]
 
 
 def get_available_dates(
@@ -161,9 +185,12 @@ def get_available_dates(
     for b in bookings:
         key = (b.professional_id, b.starts_at.date())
         booked_by_prof_date.setdefault(key, []).append((b.starts_at.time(), b.ends_at.time()))
+    for pid, start, end in get_blocked_periods(db, prof_ids, date_from, date_to):
+        booked_by_prof_date.setdefault((pid, start.date()), []).append((start.time(), end.time()))
 
     available_dates: set = set()
     duration = timedelta(minutes=duration_minutes)
+    now = salon_now()
 
     for ws in work_slots:
         if ws.slot_date in available_dates:
@@ -175,7 +202,7 @@ def get_available_dates(
         while current + duration <= slot_end:
             cs = current.time()
             ce = (current + duration).time()
-            if not any(bs < ce and be > cs for (bs, be) in booked):
+            if current > now and not any(bs < ce and be > cs for (bs, be) in booked):
                 available_dates.add(ws.slot_date)
                 break
             current += timedelta(minutes=30)
@@ -221,9 +248,13 @@ def get_available_slots(
         .all()
     ) if prof_ids else []
     booked_slots = {(b.professional_id, b.starts_at.time(), b.ends_at.time()) for b in bookings}
+    booked_slots |= {
+        (pid, start.time(), end.time()) for pid, start, end in get_blocked_periods(db, prof_ids, query_date, query_date)
+    }
 
     available = []
     duration = timedelta(minutes=duration_minutes)
+    now = salon_now()
 
     for work_slot, professional in work_slots:
         # Walk the work slot in duration-sized chunks
@@ -236,7 +267,7 @@ def get_available_slots(
             candidate_end = (current + duration).time()
 
             # Check if any booking conflicts
-            is_free = not any(
+            is_free = current > now and not any(
                 mid == work_slot.professional_id and s < candidate_end and e > candidate_start
                 for (mid, s, e) in booked_slots
             )

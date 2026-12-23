@@ -1,3 +1,6 @@
+import re
+import unicodedata
+
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 from typing import Optional, List
@@ -7,17 +10,33 @@ from app.modules.salons.schemas import ProviderUpdate
 from app.modules.users.models import User
 
 
+def unique_slug(db: Session, name: str) -> str:
+    """'Mia Nails' -> 'mia-nails', or 'mia-nails-2' when that is taken."""
+    text = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", text).strip("-")[:34].strip("-")
+    if len(base) < 3:  # very short or non-Latin name
+        base = "salon"
+    taken = {s for (s,) in db.query(Provider.slug).filter(Provider.slug.like(f"{base}%"))}
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
 def create_provider_for_owner(
     db: Session,
     owner_user: User,
     provider_name: str,
     provider_address: str,
     worker_payment_amount: float = 0.0,
+    phone: Optional[str] = None,
 ) -> Provider:
     provider = Provider(
         name=provider_name,
+        slug=unique_slug(db, provider_name),
         address=provider_address,
         worker_payment_amount=worker_payment_amount,
+        phone=phone,
     )
     db.add(provider)
     db.flush()
@@ -53,10 +72,13 @@ def list_providers(db: Session, skip: int = 0, limit: int = 50, search: Optional
         q = q.filter(
             (Provider.name.ilike(f"%{search}%")) | (Provider.category.ilike(f"%{search}%"))
         )
-    return q.offset(skip).limit(limit).all()
+    # Stable order for paging; businesses that take bookings come before unclaimed directory listings
+    return q.order_by(~Provider.owner.has(), Provider.id).offset(skip).limit(limit).all()
 
 
 def update_provider(db: Session, provider: Provider, data: ProviderUpdate) -> Provider:
+    if data.slug and db.query(Provider.id).filter(Provider.slug == data.slug, Provider.id != provider.id).first():
+        raise HTTPException(status_code=409, detail="This link is already taken")
     for field, value in data.model_dump(exclude_none=True).items():
         setattr(provider, field, value)
     db.commit()

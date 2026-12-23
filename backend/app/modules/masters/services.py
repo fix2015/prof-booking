@@ -15,6 +15,7 @@ def create_professional_profile(
     phone: Optional[str],
     social_links: dict,
     provider_id: Optional[int] = None,
+    provider_status: ProfessionalStatus = ProfessionalStatus.PENDING,
 ) -> Professional:
     professional = Professional(
         user_id=user.id,
@@ -29,7 +30,8 @@ def create_professional_profile(
         pp = ProfessionalProvider(
             professional_id=professional.id,
             provider_id=provider_id,
-            status=ProfessionalStatus.PENDING,
+            status=provider_status,
+            joined_at=datetime.utcnow() if provider_status == ProfessionalStatus.ACTIVE else None,
         )
         db.add(pp)
 
@@ -57,7 +59,9 @@ def create_professional_with_user(
             phone=data.phone,
             password=data.password,
             role=UserRole.PROFESSIONAL,
+            name=data.name,
         ),
+        commit=False,
     )
     professional = Professional(
         user_id=user.id,
@@ -88,6 +92,32 @@ def create_professional_with_user(
         .filter(ProfessionalProvider.id == pp.id)
         .one()
     )
+
+
+def add_owner_to_team(db: Session, owner: User, name: str) -> ProfessionalProvider:
+    """An owner who also takes clients: a professional profile on the same account, active at their provider.
+    Without one they could not publish working hours, so a one-person salon could never be booked."""
+    from app.modules.salons.services import get_owner_provider
+
+    provider = get_owner_provider(db, owner)
+    if not provider:
+        raise HTTPException(status_code=404, detail="No provider found for this owner")
+    professional = get_professional_by_user_id(db, owner.id)
+    if not professional:
+        professional = Professional(user_id=owner.id, name=name[:255], phone=owner.phone, social_links={})
+        db.add(professional)
+        db.flush()
+    link = db.query(ProfessionalProvider).filter(
+        ProfessionalProvider.professional_id == professional.id, ProfessionalProvider.provider_id == provider.id
+    ).first()
+    if not link:
+        link = ProfessionalProvider(professional_id=professional.id, provider_id=provider.id)
+        db.add(link)
+    link.status = ProfessionalStatus.ACTIVE
+    link.joined_at = link.joined_at or datetime.utcnow()
+    db.commit()
+    db.refresh(link)
+    return link
 
 
 def get_professional_by_user_id(db: Session, user_id: int) -> Optional[Professional]:

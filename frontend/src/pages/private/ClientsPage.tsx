@@ -63,7 +63,7 @@ function ClientCard({ client, onClick }: { client: ClientListItem; onClick: () =
             </div>
           )}
           {client.total_spent > 0 && (
-            <div className="text-xs font-medium">${client.total_spent.toFixed(2)}</div>
+            <div className="text-xs font-medium">£{client.total_spent.toFixed(2)}</div>
           )}
         </div>
       </CardContent>

@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -6,7 +8,8 @@ from sqlalchemy.orm import sessionmaker
 from app.main import app
 from app.database import Base, get_db
 
-SQLALCHEMY_TEST_URL = "sqlite:///./test.db"
+# TEST_DB_FILE lets several pytest processes run side by side
+SQLALCHEMY_TEST_URL = f"sqlite:///{os.environ.get('TEST_DB_FILE', './test.db')}"
 
 engine = create_engine(SQLALCHEMY_TEST_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

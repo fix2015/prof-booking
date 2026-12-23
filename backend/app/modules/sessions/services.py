@@ -10,32 +10,43 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 
+from app.core.clock import salon_now, to_salon_time
 from app.modules.sessions.models import Session, SessionStatus
 from app.modules.sessions.schemas import SessionCreate, SessionUpdate, EarningsInput
 
 
-def create_session(db: DBSession, data: SessionCreate) -> Session:
-    starts_at = data.starts_at
-    ends_at = starts_at + timedelta(minutes=data.duration_minutes)
-
-    # Check for conflicts
-    conflict = (
-        db.query(Session)
-        .filter(
-            Session.professional_id == data.professional_id,
-            Session.status.notin_([SessionStatus.CANCELLED, SessionStatus.NO_SHOW]),
-            Session.starts_at < ends_at,
-            Session.ends_at > starts_at,
-        )
-        .first()
+def assert_professional_free(
+    db: DBSession, professional_id: Optional[int], starts_at: datetime, ends_at: datetime,
+    exclude_session_id: Optional[int] = None,
+) -> None:
+    """409 when the professional already has a booking in that time. Locks the professional's row, so two
+    simultaneous requests for the same slot cannot both pass (no-op on SQLite)."""
+    if professional_id is None:
+        return
+    from app.modules.masters.models import Professional
+    db.query(Professional.id).filter(Professional.id == professional_id).with_for_update().first()
+    q = db.query(Session.id).filter(
+        Session.professional_id == professional_id,
+        Session.status.notin_([SessionStatus.CANCELLED, SessionStatus.NO_SHOW]),
+        Session.starts_at < ends_at,
+        Session.ends_at > starts_at,
     )
-    if conflict:
+    if exclude_session_id is not None:
+        q = q.filter(Session.id != exclude_session_id)
+    if q.first():
         raise HTTPException(status_code=409, detail="Time slot is already booked")
+
+
+def create_session(db: DBSession, data: SessionCreate, client_user_id: Optional[int] = None) -> Session:
+    starts_at = to_salon_time(data.starts_at)
+    ends_at = starts_at + timedelta(minutes=data.duration_minutes)
+    assert_professional_free(db, data.professional_id, starts_at, ends_at)
 
     session = Session(
         provider_id=data.provider_id,
         professional_id=data.professional_id,
         service_id=data.service_id,
+        client_user_id=client_user_id,
         client_name=data.client_name,
         client_phone=data.client_phone,
         client_email=data.client_email,
@@ -68,10 +79,18 @@ def update_session(db: DBSession, session: Session, data: SessionUpdate) -> Sess
             ProfessionalProvider.provider_id == session.provider_id,
         ).first():
             raise HTTPException(status_code=404, detail="Professional not found")
-    for field, value in data.model_dump(exclude_none=True).items():
+    changes = data.model_dump(exclude_none=True)
+    if "starts_at" in changes:
+        changes["starts_at"] = to_salon_time(changes["starts_at"])
+    if changes.keys() & {"professional_id", "starts_at", "duration_minutes"}:
+        starts_at = changes.get("starts_at", session.starts_at)
+        changes["ends_at"] = starts_at + timedelta(minutes=changes.get("duration_minutes", session.duration_minutes))
+        if changes.get("status", session.status) not in (SessionStatus.CANCELLED, SessionStatus.NO_SHOW):
+            assert_professional_free(
+                db, changes.get("professional_id", session.professional_id), starts_at, changes["ends_at"], session.id
+            )
+    for field, value in changes.items():
         setattr(session, field, value)
-    if data.starts_at and data.duration_minutes:
-        session.ends_at = data.starts_at + timedelta(minutes=data.duration_minutes)
     db.commit()
     db.refresh(session)
     return session
@@ -115,7 +134,7 @@ def list_sessions(
 
 
 def get_professional_today_sessions(db: DBSession, professional_id: int) -> List[Session]:
-    today = datetime.utcnow().date()
+    today = salon_now().date()
     return (
         db.query(Session)
         .filter(

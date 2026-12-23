@@ -24,7 +24,7 @@ const navItems: NavItem[] = [
   { labelKey: "nav.sessions", href: "/sessions", icon: Scissors, roles: ["professional", "provider_owner"] },
   { labelKey: "nav.clients", href: "/clients", icon: BookUser, roles: ["professional", "provider_owner", "platform_admin"] },
   { labelKey: "nav.professionals", href: "/professionals", icon: Users, roles: ["provider_owner"] },
-  { labelKey: "nav.services", href: "/services", icon: Settings, roles: ["professional"] },
+  { labelKey: "nav.services", href: "/services", icon: Settings, roles: ["professional", "provider_owner"] },
   { labelKey: "nav.reviews", href: "/reviews", icon: Star, roles: ["provider_owner"] },
   { labelKey: "nav.analytics", href: "/analytics/owner", icon: BarChart2, roles: ["provider_owner"] },
   { labelKey: "nav.analytics", href: "/analytics/professional", icon: TrendingUp, roles: ["professional"] },

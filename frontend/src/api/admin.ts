@@ -1,5 +1,5 @@
 import apiClient from "./client";
-import type { Provider, User } from "@/types";
+import type { ListingClaim, Provider, User } from "@/types";
 import type { ReviewReportReason } from "./reviews";
 
 export interface AdminReview {
@@ -43,7 +43,20 @@ export interface AdminService {
   provider_id: number;
 }
 
+export interface AdminClaim extends ListingClaim {
+  provider_address?: string | null;
+  provider_phone?: string | null;
+  user_email: string;
+  user_phone?: string | null;
+  user_name?: string | null;
+}
+
 export const adminApi = {
+  // Owners asking to take over a listing
+  listClaims: () => apiClient.get<AdminClaim[]>("/admin/claims").then((r) => r.data),
+  resolveClaim: (id: number, approve: boolean) =>
+    apiClient.patch(`/admin/claims/${id}`, null, { params: { approve } }),
+
   // Providers
   listProviders: () => apiClient.get<Provider[]>("/admin/providers").then((r) => r.data),
   toggleProvider: (id: number, is_active: boolean) =>

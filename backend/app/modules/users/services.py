@@ -22,7 +22,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
-    return db.query(User).filter(User.email == email.lower()).first()
+    return db.query(User).filter(User.email == email.strip().lower()).first()
 
 
 def get_user_by_phone(db: Session, phone: str) -> Optional[User]:
@@ -33,7 +33,8 @@ def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
     return db.query(User).filter(User.id == user_id).first()
 
 
-def create_user(db: Session, data: UserCreate) -> User:
+def create_user(db: Session, data: UserCreate, commit: bool = True) -> User:
+    """commit=False only flushes, so the caller can create the user and its profile in one transaction."""
     if get_user_by_email(db, data.email):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -42,10 +43,14 @@ def create_user(db: Session, data: UserCreate) -> User:
     user = User(
         email=data.email.lower(),
         phone=data.phone,
+        name=(data.name or "").strip()[:255] or None,
         hashed_password=hash_password(data.password),
         role=data.role,
     )
     db.add(user)
+    if not commit:
+        db.flush()
+        return user
     db.commit()
     db.refresh(user)
     return user

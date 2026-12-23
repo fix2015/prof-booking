@@ -223,3 +223,14 @@
 .animate-fade-in {
   animation: fade-in 0.2s ease-out;
 }
+
+/* People who ask their device for less motion get the end state straight away */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

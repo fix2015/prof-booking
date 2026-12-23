@@ -4,14 +4,15 @@ from datetime import datetime
 
 
 class ReviewCreate(BaseModel):
-    professional_id: int
-    provider_id: Optional[int] = None
-    client_name: str
-    client_phone: Optional[str] = None
+    """A review of a completed booking. Who and where it is about comes from the booking. The author is the
+    signed-in client the booking belongs to, or a guest who knows its phone number and confirmation code."""
+    client_name: Optional[str] = Field(default=None, max_length=255)  # shown publicly; default: name on the booking
+    client_phone: Optional[str] = Field(default=None, max_length=30)
+    confirmation_code: Optional[str] = Field(default=None, max_length=20)
     rating: int = Field(..., ge=1, le=5)
     comment: Optional[str] = None
     images: Optional[List[str]] = None  # up to 3 image URLs
-    session_id: Optional[int] = None
+    session_id: Optional[int] = None  # required; optional here so older apps get a readable error
 
 
 class ReviewResponse(BaseModel):

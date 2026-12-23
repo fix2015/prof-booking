@@ -1,0 +1,1469 @@
+[
+ {
+  "osm_id": "node/12770224613",
+  "name": "Lux Nails & Spa",
+  "category": "Nails",
+  "address": "Upper George Street, Luton, LU1 2EU",
+  "phone": null,
+  "latitude": 51.87969,
+  "longitude": -0.4195216
+ },
+ {
+  "osm_id": "node/14502254927",
+  "name": "MS Beauty Salon",
+  "category": "Hair",
+  "address": "3 Archway Road, Luton, LU3 2RW",
+  "phone": "+44 7397 111110",
+  "latitude": 51.9038418,
+  "longitude": -0.4526875
+ },
+ {
+  "osm_id": "node/2592985957",
+  "name": "House of Hair",
+  "category": "Hair",
+  "address": "Milverton Green, Luton, LU3 3XP",
+  "phone": null,
+  "latitude": 51.9158651,
+  "longitude": -0.4415255
+ },
+ {
+  "osm_id": "node/3724694133",
+  "name": "Harveys",
+  "category": "Hair",
+  "address": "11 Eaton Green Road, Luton, LU2 9HB",
+  "phone": "+44 1582 725193",
+  "latitude": 51.8839214,
+  "longitude": -0.3836799
+ },
+ {
+  "osm_id": "node/3729176836",
+  "name": "Mirror Mirror",
+  "category": "Beauty",
+  "address": "29 Lyneham Road, Luton, LU2 9JS",
+  "phone": "+44 1582 738625",
+  "latitude": 51.8870989,
+  "longitude": -0.3827968
+ },
+ {
+  "osm_id": "node/3729176845",
+  "name": "Enza",
+  "category": "Hair",
+  "address": "9 Lyneham Road, Luton, LU2 9JS",
+  "phone": "+44 1582 456830",
+  "latitude": 51.8872594,
+  "longitude": -0.3821208
+ },
+ {
+  "osm_id": "node/4191487909",
+  "name": "Blow Your Top Hair Salon",
+  "category": "Hair",
+  "address": "Chapel Street, Luton",
+  "phone": "+44 1582 726 400",
+  "latitude": 51.8753294,
+  "longitude": -0.418101
+ },
+ {
+  "osm_id": "node/4191519417",
+  "name": "Hair @ Unit 1",
+  "category": "Hair",
+  "address": "Hastings Street, Luton",
+  "phone": null,
+  "latitude": 51.8770315,
+  "longitude": -0.4188024
+ },
+ {
+  "osm_id": "node/4191669326",
+  "name": "Nico's Barber Shop",
+  "category": "Barber",
+  "address": "Chapel Street, Luton",
+  "phone": "+44 1582 72 52 59",
+  "latitude": 51.8756627,
+  "longitude": -0.4178713
+ },
+ {
+  "osm_id": "node/4191669363",
+  "name": "Hair 4 U",
+  "category": "Hair",
+  "address": "Windsor Street, Luton",
+  "phone": "+44 1582 488 322",
+  "latitude": 51.8743798,
+  "longitude": -0.41726
+ },
+ {
+  "osm_id": "node/4191669364",
+  "name": "Tulios.com Hair for Men",
+  "category": "Hair",
+  "address": "Windsor Street, Luton",
+  "phone": null,
+  "latitude": 51.8743557,
+  "longitude": -0.4171723
+ },
+ {
+  "osm_id": "node/4191669366",
+  "name": "Creative Cuts",
+  "category": "Hair",
+  "address": "Castle Street, Luton, LU1 3AA",
+  "phone": null,
+  "latitude": 51.8744216,
+  "longitude": -0.4170008
+ },
+ {
+  "osm_id": "node/4191864176",
+  "name": "Moad's Hairdressers",
+  "category": "Hair",
+  "address": "Park Street, Luton",
+  "phone": null,
+  "latitude": 51.8756233,
+  "longitude": -0.4084476
+ },
+ {
+  "osm_id": "node/4193582317",
+  "name": "Taboo Studio",
+  "category": "Barber",
+  "address": "Upper George Street, Luton, LU1 2EU",
+  "phone": null,
+  "latitude": 51.8796858,
+  "longitude": -0.4195765
+ },
+ {
+  "osm_id": "node/4193618003",
+  "name": "Sopa's Beauty",
+  "category": "Beauty",
+  "address": "Wellington Street, Luton",
+  "phone": null,
+  "latitude": 51.8790027,
+  "longitude": -0.4181302
+ },
+ {
+  "osm_id": "node/4193618011",
+  "name": "Ali Barber",
+  "category": "Barber",
+  "address": "Wellington Street, Luton",
+  "phone": null,
+  "latitude": 51.8788655,
+  "longitude": -0.4183219
+ },
+ {
+  "osm_id": "node/4193618035",
+  "name": "Perfect Hair & Beauty",
+  "category": "Hair",
+  "address": "Stuart Street, Luton",
+  "phone": null,
+  "latitude": 51.8785447,
+  "longitude": -0.4193837
+ },
+ {
+  "osm_id": "node/4195061518",
+  "name": "MK Vita Hair & Beauty",
+  "category": "Hair",
+  "address": "Crawley Road, Luton",
+  "phone": null,
+  "latitude": 51.8834664,
+  "longitude": -0.4219543
+ },
+ {
+  "osm_id": "node/4195061579",
+  "name": "Buccis Hair Design Centre",
+  "category": "Hair",
+  "address": "New Bedford Road, Luton",
+  "phone": null,
+  "latitude": 51.8829727,
+  "longitude": -0.4197811
+ },
+ {
+  "osm_id": "node/4195077617",
+  "name": "Divine Beauty Hair & Nail Salon",
+  "category": "Nails",
+  "address": "New Bedford Road, Luton",
+  "phone": null,
+  "latitude": 51.8828363,
+  "longitude": -0.419199
+ },
+ {
+  "osm_id": "node/4195077618",
+  "name": "Mia Hair World",
+  "category": "Hair",
+  "address": "Mill Street, Luton",
+  "phone": "+44 1582 72 78 78",
+  "latitude": 51.8828221,
+  "longitude": -0.4190544
+ },
+ {
+  "osm_id": "node/4195077619",
+  "name": "Trendz Hair Design",
+  "category": "Hair",
+  "address": "Mill Street, Luton",
+  "phone": "+44 1582 933282",
+  "latitude": 51.8828182,
+  "longitude": -0.4190041
+ },
+ {
+  "osm_id": "node/4195089311",
+  "name": "Katheryne's Hair & Nail Spa",
+  "category": "Nails",
+  "address": "Mill Street, Luton",
+  "phone": null,
+  "latitude": 51.8825903,
+  "longitude": -0.4181532
+ },
+ {
+  "osm_id": "node/4195089314",
+  "name": "Studio 10 Barbers",
+  "category": "Barber",
+  "address": "Mill Street, Luton",
+  "phone": null,
+  "latitude": 51.8826231,
+  "longitude": -0.4187182
+ },
+ {
+  "osm_id": "node/4195089326",
+  "name": "Faddz Hair Stylist",
+  "category": "Hair",
+  "address": "New Bedford Road, Luton",
+  "phone": "+44 1582 724116",
+  "latitude": 51.8825619,
+  "longitude": -0.4190351
+ },
+ {
+  "osm_id": "node/4196839943",
+  "name": "Trim 'n' Proper",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton",
+  "phone": "+44 1582 730 860",
+  "latitude": 51.8804256,
+  "longitude": -0.4223333
+ },
+ {
+  "osm_id": "node/4196852193",
+  "name": "La Unique",
+  "category": "Beauty",
+  "address": "Dunstable Road, Luton",
+  "phone": "+44 1582 452 424",
+  "latitude": 51.8802267,
+  "longitude": -0.4219971
+ },
+ {
+  "osm_id": "node/4196852194",
+  "name": "Touch Of Class",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton",
+  "phone": "+44 1582 270 438",
+  "latitude": 51.8801921,
+  "longitude": -0.4219411
+ },
+ {
+  "osm_id": "node/4196852834",
+  "name": "Hair Treatment & Beauty Centre",
+  "category": "Beauty",
+  "address": "Collingdon Court, Luton",
+  "phone": null,
+  "latitude": 51.8817919,
+  "longitude": -0.4194638
+ },
+ {
+  "osm_id": "node/4197046702",
+  "name": "Salon Fryzjerski Marzena",
+  "category": "Hair",
+  "address": "Collingdon Court, Luton",
+  "phone": "+44 7925 879 557",
+  "latitude": 51.8818119,
+  "longitude": -0.4196083
+ },
+ {
+  "osm_id": "node/4197072027",
+  "name": "Headquarters Mens Salon",
+  "category": "Hair",
+  "address": "New Bedford Road, Luton",
+  "phone": null,
+  "latitude": 51.8815621,
+  "longitude": -0.4188559
+ },
+ {
+  "osm_id": "node/4197072029",
+  "name": "Moda Affair",
+  "category": "Hair",
+  "address": "New Bedford Road, Luton",
+  "phone": "+44 1582 481007",
+  "latitude": 51.8815497,
+  "longitude": -0.4186856
+ },
+ {
+  "osm_id": "node/4197072032",
+  "name": "Avangarda",
+  "category": "Beauty",
+  "address": "New Bedford Road, Luton",
+  "phone": null,
+  "latitude": 51.8814782,
+  "longitude": -0.4186328
+ },
+ {
+  "osm_id": "node/4197072035",
+  "name": "Wow Hairco",
+  "category": "Hair",
+  "address": "New Bedford Road, Luton",
+  "phone": "+44 1582 720 146",
+  "latitude": 51.8813339,
+  "longitude": -0.4185474
+ },
+ {
+  "osm_id": "node/4197072036",
+  "name": "House Og Beauty",
+  "category": "Beauty",
+  "address": "Alma Street, Luton, LU1 2PL",
+  "phone": "+44 1582 948926",
+  "latitude": 51.8813013,
+  "longitude": -0.4185352
+ },
+ {
+  "osm_id": "node/4201857128",
+  "name": "Josephs",
+  "category": "Hair",
+  "address": "Wellington Street, Luton",
+  "phone": null,
+  "latitude": 51.8783795,
+  "longitude": -0.4186273
+ },
+ {
+  "osm_id": "node/4201857129",
+  "name": "Ting Tong Thai Massage",
+  "category": "Massage",
+  "address": "Wellington Street, Luton",
+  "phone": null,
+  "latitude": 51.8783233,
+  "longitude": -0.418697
+ },
+ {
+  "osm_id": "node/4201884546",
+  "name": "Sadler Hair",
+  "category": "Hair",
+  "address": "Stuart Street, Luton",
+  "phone": null,
+  "latitude": 51.8780825,
+  "longitude": -0.4185376
+ },
+ {
+  "osm_id": "node/4201884547",
+  "name": "Clippers Hairdressing for Men",
+  "category": "Hair",
+  "address": "Stuart Street, Luton",
+  "phone": null,
+  "latitude": 51.8780176,
+  "longitude": -0.4183601
+ },
+ {
+  "osm_id": "node/4201906679",
+  "name": "D & J Star Nails",
+  "category": "Nails",
+  "address": "King Street, Luton",
+  "phone": null,
+  "latitude": 51.8786759,
+  "longitude": -0.4172843
+ },
+ {
+  "osm_id": "node/4202086405",
+  "name": "Benedict",
+  "category": "Hair",
+  "address": "King Street, Luton",
+  "phone": null,
+  "latitude": 51.8787148,
+  "longitude": -0.4168691
+ },
+ {
+  "osm_id": "node/4202086407",
+  "name": "Visage",
+  "category": "Hair",
+  "address": "King Street, Luton",
+  "phone": null,
+  "latitude": 51.8782067,
+  "longitude": -0.4174617
+ },
+ {
+  "osm_id": "node/4202124673",
+  "name": "Shampoo",
+  "category": "Hair",
+  "address": "Chapel Street, Luton",
+  "phone": null,
+  "latitude": 51.8776878,
+  "longitude": -0.4159643
+ },
+ {
+  "osm_id": "node/4202124675",
+  "name": "New Your Nails",
+  "category": "Nails",
+  "address": "Chapel Street, Luton",
+  "phone": null,
+  "latitude": 51.8775909,
+  "longitude": -0.4160286
+ },
+ {
+  "osm_id": "node/4202162913",
+  "name": "Bryan's Hairdressing For Men",
+  "category": "Hair",
+  "address": "George Street, Luton",
+  "phone": null,
+  "latitude": 51.8780642,
+  "longitude": -0.4150111
+ },
+ {
+  "osm_id": "node/4202162915",
+  "name": "Happy Nails",
+  "category": "Nails",
+  "address": "George Street, Luton",
+  "phone": null,
+  "latitude": 51.8781355,
+  "longitude": -0.4149911
+ },
+ {
+  "osm_id": "node/4202190388",
+  "name": "American Nails Hair & Beauty Salon",
+  "category": "Nails",
+  "address": "Park Street, Luton",
+  "phone": null,
+  "latitude": 51.8778022,
+  "longitude": -0.4126797
+ },
+ {
+  "osm_id": "node/4202241440",
+  "name": "Hair @ Amy's",
+  "category": "Hair",
+  "address": "John Street, Luton",
+  "phone": null,
+  "latitude": 51.8801016,
+  "longitude": -0.4130976
+ },
+ {
+  "osm_id": "node/4202241441",
+  "name": "Cattleya",
+  "category": "Hair",
+  "address": "John Street, Luton",
+  "phone": null,
+  "latitude": 51.8801178,
+  "longitude": -0.4129901
+ },
+ {
+  "osm_id": "node/4202241442",
+  "name": "Ha's Nails & Beauty",
+  "category": "Nails",
+  "address": "John Street, Luton",
+  "phone": null,
+  "latitude": 51.8801251,
+  "longitude": -0.4128779
+ },
+ {
+  "osm_id": "node/4204643115",
+  "name": "Beauty Spot",
+  "category": "Beauty",
+  "address": "Cheapside, Luton",
+  "phone": null,
+  "latitude": 51.8805663,
+  "longitude": -0.4139192
+ },
+ {
+  "osm_id": "node/4204670677",
+  "name": "New Touch Barbers",
+  "category": "Barber",
+  "address": "Bute Street, Luton",
+  "phone": null,
+  "latitude": 51.8806677,
+  "longitude": -0.4151233
+ },
+ {
+  "osm_id": "node/4204670679",
+  "name": "Picasso",
+  "category": "Hair",
+  "address": "59-61 Guildford Street, Luton, LU1 2NL",
+  "phone": "+44 1582 510444",
+  "latitude": 51.8810684,
+  "longitude": -0.4153111
+ },
+ {
+  "osm_id": "node/4223448019",
+  "name": "Laser Clinics",
+  "category": "Beauty",
+  "address": "Waller Street, Luton, LU1 2TH",
+  "phone": "+44 1582 803910",
+  "latitude": 51.8798031,
+  "longitude": -0.4153278
+ },
+ {
+  "osm_id": "node/4223506185",
+  "name": "10 Minute Manicure",
+  "category": "Nails",
+  "address": "Melson Square, Luton",
+  "phone": null,
+  "latitude": 51.8795197,
+  "longitude": -0.4122973
+ },
+ {
+  "osm_id": "node/4223508198",
+  "name": "Aurora",
+  "category": "Hair",
+  "address": "Melson Street, Luton",
+  "phone": null,
+  "latitude": 51.8793458,
+  "longitude": -0.4125638
+ },
+ {
+  "osm_id": "node/5437853424",
+  "name": "Barber Tops",
+  "category": "Barber",
+  "address": "Cumberland Street, Luton, LU1 3BW",
+  "phone": null,
+  "latitude": 51.8766341,
+  "longitude": -0.4102895
+ },
+ {
+  "osm_id": "node/5437853489",
+  "name": "Beauty & Care",
+  "category": "Beauty",
+  "address": "Cumberland Street, Luton, LU1 3BW",
+  "phone": "+44 1582 808 444",
+  "latitude": 51.8767293,
+  "longitude": -0.4107957
+ },
+ {
+  "osm_id": "node/5437853525",
+  "name": "HS Barber",
+  "category": "Barber",
+  "address": "Park Street, Luton, LU1 3JY",
+  "phone": "+44 1582 416113",
+  "latitude": 51.8775253,
+  "longitude": -0.4121019
+ },
+ {
+  "osm_id": "node/7167626307",
+  "name": "Xpressions Beauty Clinic",
+  "category": "Beauty",
+  "address": "Kenilworth Road, Luton, LU1 1BT",
+  "phone": null,
+  "latitude": 51.8851438,
+  "longitude": -0.4282898
+ },
+ {
+  "osm_id": "node/7167937749",
+  "name": "LU Barbers",
+  "category": "Barber",
+  "address": "Dallow Road, Luton, LU1 1TB",
+  "phone": null,
+  "latitude": 51.8821786,
+  "longitude": -0.4333752
+ },
+ {
+  "osm_id": "node/7167937759",
+  "name": "Executive Barbers",
+  "category": "Barber",
+  "address": "118 Dallow Road, Luton, LU1 1NE",
+  "phone": null,
+  "latitude": 51.8817448,
+  "longitude": -0.4316077
+ },
+ {
+  "osm_id": "node/7167937760",
+  "name": "Sunbed Lashes",
+  "category": "Lashes & Brows",
+  "address": "Dallow Road, Luton, LU1 1TB",
+  "phone": null,
+  "latitude": 51.8816719,
+  "longitude": -0.4312804
+ },
+ {
+  "osm_id": "node/7167937765",
+  "name": "Samrah",
+  "category": "Beauty",
+  "address": "Dallow Road, Luton, LU1 1TB",
+  "phone": null,
+  "latitude": 51.8812232,
+  "longitude": -0.42833
+ },
+ {
+  "osm_id": "node/7167937767",
+  "name": "Olivia",
+  "category": "Beauty",
+  "address": "Dallow Road, Luton, LU1 1TB",
+  "phone": null,
+  "latitude": 51.8812067,
+  "longitude": -0.4281127
+ },
+ {
+  "osm_id": "node/7177561076",
+  "name": "Blush",
+  "category": "Beauty",
+  "address": "Dallow Road, Luton, LU1 1TB",
+  "phone": null,
+  "latitude": 51.8834054,
+  "longitude": -0.4440585
+ },
+ {
+  "osm_id": "node/7177569886",
+  "name": "Dew & Dew",
+  "category": "Hair",
+  "address": "Luton, LU1 1HS",
+  "phone": null,
+  "latitude": 51.8830412,
+  "longitude": -0.4202592
+ },
+ {
+  "osm_id": "node/7177692424",
+  "name": "4 You",
+  "category": "Hair",
+  "address": "Luton, LU1 2AA",
+  "phone": null,
+  "latitude": 51.8781253,
+  "longitude": -0.4140499
+ },
+ {
+  "osm_id": "node/7177802038",
+  "name": "The Styles",
+  "category": "Hair",
+  "address": "George Street, Luton, LU1 2YN",
+  "phone": null,
+  "latitude": 51.8784879,
+  "longitude": -0.4148412
+ },
+ {
+  "osm_id": "node/7177932557",
+  "name": "Vernormz",
+  "category": "Hair",
+  "address": "Mill Street, Luton, LU1 2EF",
+  "phone": null,
+  "latitude": 51.8827605,
+  "longitude": -0.4179968
+ },
+ {
+  "osm_id": "node/7177932559",
+  "name": "A Cut Above",
+  "category": "Hair",
+  "address": "Mill Street, Luton, LU1 2EF",
+  "phone": null,
+  "latitude": 51.8828226,
+  "longitude": -0.4191099
+ },
+ {
+  "osm_id": "node/7177932560",
+  "name": "Sandra Lloyds",
+  "category": "Hair",
+  "address": "Mill Street, Luton, LU1 2EF",
+  "phone": null,
+  "latitude": 51.8828218,
+  "longitude": -0.4191461
+ },
+ {
+  "osm_id": "node/7177932561",
+  "name": "Celebrity HQ",
+  "category": "Hair",
+  "address": "Cheapside, Luton, LU1 2HN",
+  "phone": null,
+  "latitude": 51.8805013,
+  "longitude": -0.4136905
+ },
+ {
+  "osm_id": "node/7178221188",
+  "name": "Rudinas",
+  "category": "Hair",
+  "address": "Alma Street, Luton, LU1 2PL",
+  "phone": null,
+  "latitude": 51.880455,
+  "longitude": -0.4196933
+ },
+ {
+  "osm_id": "node/7178954090",
+  "name": "Crew Cut",
+  "category": "Hair",
+  "address": "Wellington Street, Luton, LU1 2QH",
+  "phone": null,
+  "latitude": 51.8783472,
+  "longitude": -0.418666
+ },
+ {
+  "osm_id": "node/7179257720",
+  "name": "Platinum Tanning",
+  "category": "Tanning",
+  "address": "Upper George Street, Luton, LU1 2EU",
+  "phone": null,
+  "latitude": 51.8796801,
+  "longitude": -0.419409
+ },
+ {
+  "osm_id": "node/7179257727",
+  "name": "B Lenoz",
+  "category": "Hair",
+  "address": "Dunstable Place, Luton, LU1 2RB",
+  "phone": null,
+  "latitude": 51.8794367,
+  "longitude": -0.4193017
+ },
+ {
+  "osm_id": "node/7179257729",
+  "name": "Rain's Nails",
+  "category": "Nails",
+  "address": "Gordon Street, Luton, LU1 2QP",
+  "phone": null,
+  "latitude": 51.8806553,
+  "longitude": -0.4182878
+ },
+ {
+  "osm_id": "node/7179257731",
+  "name": "Gentleman's Cut",
+  "category": "Hair",
+  "address": "Wellington Street, Luton, LU1 2QH",
+  "phone": null,
+  "latitude": 51.8791469,
+  "longitude": -0.418025
+ },
+ {
+  "osm_id": "node/7188610038",
+  "name": "Aston Salon",
+  "category": "Hair",
+  "address": "Ashton Road, Luton, LU1 3QG",
+  "phone": null,
+  "latitude": 51.872106,
+  "longitude": -0.4165256
+ },
+ {
+  "osm_id": "node/7188765521",
+  "name": "Bellisima",
+  "category": "Hair",
+  "address": "Wellington Street, Luton, LU1 5FZ",
+  "phone": null,
+  "latitude": 51.8778082,
+  "longitude": -0.4192507
+ },
+ {
+  "osm_id": "node/7188847319",
+  "name": "Big Apple Barbers",
+  "category": "Barber",
+  "address": "Hastings Street, Luton, LU1 5DN",
+  "phone": null,
+  "latitude": 51.8765721,
+  "longitude": -0.4193714
+ },
+ {
+  "osm_id": "node/7191825084",
+  "name": "New Fashion",
+  "category": "Hair",
+  "address": "High Town Road, Luton, LU2 0BZ",
+  "phone": null,
+  "latitude": 51.8860461,
+  "longitude": -0.4095787
+ },
+ {
+  "osm_id": "node/7191883387",
+  "name": "Georges Barbers",
+  "category": "Barber",
+  "address": "High Town Road, Luton, LU2 0BW",
+  "phone": null,
+  "latitude": 51.8846537,
+  "longitude": -0.4120517
+ },
+ {
+  "osm_id": "node/7191883404",
+  "name": "Barber Technician",
+  "category": "Barber",
+  "address": "High Town Road, Luton, LU2 0BW",
+  "phone": null,
+  "latitude": 51.8833591,
+  "longitude": -0.4135376
+ },
+ {
+  "osm_id": "node/7191885428",
+  "name": "Magic",
+  "category": "Beauty",
+  "address": "High Town Road, Luton, LU2 0BW",
+  "phone": null,
+  "latitude": 51.8848855,
+  "longitude": -0.4116923
+ },
+ {
+  "osm_id": "node/7191917996",
+  "name": "Barbers Corner",
+  "category": "Barber",
+  "address": "Burr Street, Luton, LU2 0DE",
+  "phone": null,
+  "latitude": 51.8839617,
+  "longitude": -0.4126176
+ },
+ {
+  "osm_id": "node/7194030263",
+  "name": "Amazing Hair Salon",
+  "category": "Hair",
+  "address": "Brunswick Street, Luton, LU2 0DG",
+  "phone": null,
+  "latitude": 51.8846157,
+  "longitude": -0.4118317
+ },
+ {
+  "osm_id": "node/7194030265",
+  "name": "One 12 Barbers",
+  "category": "Barber",
+  "address": "High Town Road, Luton, LU2 0BW",
+  "phone": null,
+  "latitude": 51.8845445,
+  "longitude": -0.4119363
+ },
+ {
+  "osm_id": "node/7194030270",
+  "name": "Route Sixty 6",
+  "category": "Hair",
+  "address": "Duke Street, Luton, LU2 0DF",
+  "phone": null,
+  "latitude": 51.8843408,
+  "longitude": -0.4121804
+ },
+ {
+  "osm_id": "node/7194044760",
+  "name": "Body & Spa Therapy",
+  "category": "Beauty",
+  "address": "Welbeck Road, Luton, LU2 0HD",
+  "phone": null,
+  "latitude": 51.88496,
+  "longitude": -0.4113033
+ },
+ {
+  "osm_id": "node/7194044761",
+  "name": "Hair Connexions",
+  "category": "Hair",
+  "address": "Welbeck Road, Luton, LU2 0HD",
+  "phone": null,
+  "latitude": 51.8849302,
+  "longitude": -0.411357
+ },
+ {
+  "osm_id": "node/7194091673",
+  "name": "Sun Light Tanninng",
+  "category": "Beauty",
+  "address": "High Town Road, Luton, LU2 0BZ",
+  "phone": null,
+  "latitude": 51.8852911,
+  "longitude": -0.4107535
+ },
+ {
+  "osm_id": "node/7194091676",
+  "name": "Lucia",
+  "category": "Hair",
+  "address": "High Town Road, Luton, LU2 0BZ",
+  "phone": null,
+  "latitude": 51.8852067,
+  "longitude": -0.4109332
+ },
+ {
+  "osm_id": "node/7194172809",
+  "name": "Hair @ Hart",
+  "category": "Hair",
+  "address": "Hart Lane, Luton, LU2 0JG",
+  "phone": null,
+  "latitude": 51.8829054,
+  "longitude": -0.3998503
+ },
+ {
+  "osm_id": "node/7194759209",
+  "name": "Charlemanges",
+  "category": "Hair",
+  "address": "Crawley Green Road, Luton, LU2 0FW",
+  "phone": null,
+  "latitude": 51.8864864,
+  "longitude": -0.3926432
+ },
+ {
+  "osm_id": "node/7195644295",
+  "name": "Shona Claire",
+  "category": "Beauty",
+  "address": "Frederick Street, Luton, LU2 7QW",
+  "phone": null,
+  "latitude": 51.8854368,
+  "longitude": -0.4177487
+ },
+ {
+  "osm_id": "node/7195644302",
+  "name": "Rocco's",
+  "category": "Hair",
+  "address": "Old Bedford Road, Luton, LU2 7PH",
+  "phone": null,
+  "latitude": 51.8836918,
+  "longitude": -0.4170433
+ },
+ {
+  "osm_id": "node/7195644312",
+  "name": "Elysium",
+  "category": "Beauty",
+  "address": "Stockingstone Road, Luton, LU2 7NF",
+  "phone": null,
+  "latitude": 51.8923913,
+  "longitude": -0.4070144
+ },
+ {
+  "osm_id": "node/7195958631",
+  "name": "The Head Shed",
+  "category": "Hair",
+  "address": "Hancock Drive, Luton, LU2 7SF",
+  "phone": null,
+  "latitude": 51.9081768,
+  "longitude": -0.4115984
+ },
+ {
+  "osm_id": "node/7195958638",
+  "name": "Reflections",
+  "category": "Hair",
+  "address": "Richmond Hill, Luton, LU2 7JJ",
+  "phone": null,
+  "latitude": 51.8898089,
+  "longitude": -0.4055688
+ },
+ {
+  "osm_id": "node/7196009815",
+  "name": "Heads Up",
+  "category": "Hair",
+  "address": "Hitchin Road, Luton, LU2 0GQ",
+  "phone": null,
+  "latitude": 51.8924509,
+  "longitude": -0.4011673
+ },
+ {
+  "osm_id": "node/7196009816",
+  "name": "Nuwaves",
+  "category": "Hair",
+  "address": "Hitchin Road, Luton, LU2 0GQ",
+  "phone": null,
+  "latitude": 51.8924078,
+  "longitude": -0.4012263
+ },
+ {
+  "osm_id": "node/7196009831",
+  "name": "Clean/Cut",
+  "category": "Hair",
+  "address": "Hitchin Road, Luton, LU2 0EP",
+  "phone": null,
+  "latitude": 51.8911879,
+  "longitude": -0.4023367
+ },
+ {
+  "osm_id": "node/7196012281",
+  "name": "Aviva Day Spa",
+  "category": "Beauty",
+  "address": "Hitchin Road, Luton, LU2 7UL",
+  "phone": null,
+  "latitude": 51.9016534,
+  "longitude": -0.3979754
+ },
+ {
+  "osm_id": "node/7196055988",
+  "name": "Martin Hunt Hair Design",
+  "category": "Hair",
+  "address": "Lynwood Avenue, Luton, LU2 7TY",
+  "phone": null,
+  "latitude": 51.8985155,
+  "longitude": -0.4000381
+ },
+ {
+  "osm_id": "node/7196075676",
+  "name": "The Cutting Edge",
+  "category": "Hair",
+  "address": "Hitchin Road, Luton, LU2 7UL",
+  "phone": null,
+  "latitude": 51.9021598,
+  "longitude": -0.3972513
+ },
+ {
+  "osm_id": "node/7196099092",
+  "name": "Alley Barber",
+  "category": "Barber",
+  "address": "St Thomas' Road, Luton, LU2 7UX",
+  "phone": null,
+  "latitude": 51.9018917,
+  "longitude": -0.3989491
+ },
+ {
+  "osm_id": "node/7196099094",
+  "name": "Alley Barber",
+  "category": "Barber",
+  "address": "Luton, LU2 7UW",
+  "phone": null,
+  "latitude": 51.9018884,
+  "longitude": -0.3984422
+ },
+ {
+  "osm_id": "node/7196104783",
+  "name": "Dolls & Dudes",
+  "category": "Hair",
+  "address": "Hitchin Road, Luton, LU2 7XH",
+  "phone": null,
+  "latitude": 51.9027572,
+  "longitude": -0.3949875
+ },
+ {
+  "osm_id": "node/7196861845",
+  "name": "Jassi Beauty",
+  "category": "Beauty",
+  "address": "West Way, Luton, LU2 8DZ",
+  "phone": null,
+  "latitude": 51.9012661,
+  "longitude": -0.3828424
+ },
+ {
+  "osm_id": "node/7196861848",
+  "name": "Ultimate Beauty Salon",
+  "category": "Beauty",
+  "address": "Croft Road, Luton, LU2 8AQ",
+  "phone": null,
+  "latitude": 51.8974628,
+  "longitude": -0.3891268
+ },
+ {
+  "osm_id": "node/7196889655",
+  "name": "Libra Beauty",
+  "category": "Beauty",
+  "address": "Putteridge Road, Luton, LU2 8HP",
+  "phone": null,
+  "latitude": 51.9032504,
+  "longitude": -0.3887621
+ },
+ {
+  "osm_id": "node/7196889656",
+  "name": "Kiss & Makeuo",
+  "category": "Hair",
+  "address": "Putteridge Road, Luton, LU2 8HN",
+  "phone": null,
+  "latitude": 51.9032454,
+  "longitude": -0.3888747
+ },
+ {
+  "osm_id": "node/7196889657",
+  "name": "Andy's Barber Shop",
+  "category": "Barber",
+  "address": "Putteridge Road, Luton, LU2 8HN",
+  "phone": null,
+  "latitude": 51.9032554,
+  "longitude": -0.3890142
+ },
+ {
+  "osm_id": "node/7204467604",
+  "name": "5 Star Barbers",
+  "category": "Barber",
+  "address": "Biscot Road, Luton, LU3 1AX",
+  "phone": null,
+  "latitude": 51.8930931,
+  "longitude": -0.4302505
+ },
+ {
+  "osm_id": "node/7204467612",
+  "name": "Perfect Touch Barbers",
+  "category": "Barber",
+  "address": "Biscot Road, Luton, LU3 1AX",
+  "phone": null,
+  "latitude": 51.8915553,
+  "longitude": -0.4290247
+ },
+ {
+  "osm_id": "node/7204467628",
+  "name": "Inspire Beauty",
+  "category": "Beauty",
+  "address": "Cromwell Road, Luton, LU3 1DP",
+  "phone": null,
+  "latitude": 51.8861173,
+  "longitude": -0.4247251
+ },
+ {
+  "osm_id": "node/7204522318",
+  "name": "Paps Hair Styles",
+  "category": "Hair",
+  "address": "Biscot Road, Luton, LU3 1AX",
+  "phone": null,
+  "latitude": 51.8927753,
+  "longitude": -0.4303739
+ },
+ {
+  "osm_id": "node/7204665894",
+  "name": "Bismillah Hair Salon",
+  "category": "Hair",
+  "address": "Leagrave Road, Luton, LU3 1RB",
+  "phone": null,
+  "latitude": 51.8900837,
+  "longitude": -0.4321817
+ },
+ {
+  "osm_id": "node/7206861033",
+  "name": "Hair Kutz",
+  "category": "Hair",
+  "address": "Bishopscote Road, Luton, LU3 1NZ",
+  "phone": null,
+  "latitude": 51.8981679,
+  "longitude": -0.4367468
+ },
+ {
+  "osm_id": "node/7206861044",
+  "name": "Marinas",
+  "category": "Beauty",
+  "address": "Bishopscote Road, Luton, LU3 1NZ",
+  "phone": null,
+  "latitude": 51.8954303,
+  "longitude": -0.4354808
+ },
+ {
+  "osm_id": "node/7206861047",
+  "name": "Sophisticut",
+  "category": "Hair",
+  "address": "Tudor Road, Luton, LU3 1RN",
+  "phone": null,
+  "latitude": 51.8951241,
+  "longitude": -0.4351884
+ },
+ {
+  "osm_id": "node/7209195059",
+  "name": "Elaina",
+  "category": "Hair",
+  "address": "Luton, LU3 2DQ",
+  "phone": null,
+  "latitude": 51.9133524,
+  "longitude": -0.4305857
+ },
+ {
+  "osm_id": "node/7209195072",
+  "name": "Steve Hilliard Hairdressing",
+  "category": "Hair",
+  "address": "Lancaster Avenue, Luton, LU3 2BE",
+  "phone": null,
+  "latitude": 51.9198162,
+  "longitude": -0.4274046
+ },
+ {
+  "osm_id": "node/7209195078",
+  "name": "Stylez Barbers",
+  "category": "Barber",
+  "address": "Riddy Lane, Luton, LU3 2AD",
+  "phone": null,
+  "latitude": 51.9064972,
+  "longitude": -0.4246017
+ },
+ {
+  "osm_id": "node/7209502169",
+  "name": "Cleopatra Beauty Lounge",
+  "category": "Beauty",
+  "address": "Limbury Road, Luton, LU3 2LL",
+  "phone": null,
+  "latitude": 51.9042086,
+  "longitude": -0.4459414
+ },
+ {
+  "osm_id": "node/7209502170",
+  "name": "Mr's",
+  "category": "Hair",
+  "address": "Limbury Road, Luton, LU3 2LL",
+  "phone": null,
+  "latitude": 51.9042069,
+  "longitude": -0.4458797
+ },
+ {
+  "osm_id": "node/7209502173",
+  "name": "Goodfellows",
+  "category": "Hair",
+  "address": "256 Marsh Road, Luton, LU3 2RX",
+  "phone": null,
+  "latitude": 51.9064832,
+  "longitude": -0.4567601
+ },
+ {
+  "osm_id": "node/7209502174",
+  "name": "Jax",
+  "category": "Beauty",
+  "address": "Marsh Road, Luton, LU3 2RT",
+  "phone": null,
+  "latitude": 51.906465,
+  "longitude": -0.4567064
+ },
+ {
+  "osm_id": "node/7209502178",
+  "name": "African Queen",
+  "category": "Beauty",
+  "address": "Luton, LU3 2RX",
+  "phone": null,
+  "latitude": 51.9053447,
+  "longitude": -0.4550917
+ },
+ {
+  "osm_id": "node/7209596890",
+  "name": "Vibe",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9052015,
+  "longitude": -0.4541228
+ },
+ {
+  "osm_id": "node/7209596892",
+  "name": "Asia Coiffure",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.905132,
+  "longitude": -0.4540021
+ },
+ {
+  "osm_id": "node/7209596895",
+  "name": "Bliss",
+  "category": "Beauty",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9050327,
+  "longitude": -0.453817
+ },
+ {
+  "osm_id": "node/7209596939",
+  "name": "1st Class Stylist",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9045975,
+  "longitude": -0.4531297
+ },
+ {
+  "osm_id": "node/7209596951",
+  "name": "Donna Hillsden",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9038867,
+  "longitude": -0.4526724
+ },
+ {
+  "osm_id": "node/7209596958",
+  "name": "Janet Hair Salon",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9039421,
+  "longitude": -0.4523546
+ },
+ {
+  "osm_id": "node/7209596965",
+  "name": "Nichola's Beauty",
+  "category": "Beauty",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.9021035,
+  "longitude": -0.4508901
+ },
+ {
+  "osm_id": "node/7209596966",
+  "name": "Studio 10",
+  "category": "Hair",
+  "address": "Marsh Road, Luton, LU3 2NL",
+  "phone": null,
+  "latitude": 51.901996,
+  "longitude": -0.4508016
+ },
+ {
+  "osm_id": "node/7212585736",
+  "name": "Tanatonic",
+  "category": "Beauty",
+  "address": "Calverton Road, Luton, LU3 2SY",
+  "phone": null,
+  "latitude": 51.9106521,
+  "longitude": -0.446966
+ },
+ {
+  "osm_id": "node/7212585964",
+  "name": "Haversham",
+  "category": "Hair",
+  "address": "Lamorna Close, Luton, LU3 2TH",
+  "phone": null,
+  "latitude": 51.9106753,
+  "longitude": -0.4476768
+ },
+ {
+  "osm_id": "node/7212691325",
+  "name": "Strand",
+  "category": "Hair",
+  "address": "Sundon Park Road, Luton, LU3 3BH",
+  "phone": null,
+  "latitude": 51.9163137,
+  "longitude": -0.4703567
+ },
+ {
+  "osm_id": "node/7212880746",
+  "name": "Barber Group",
+  "category": "Barber",
+  "address": "Sundon Park Road, Luton, LU3 3BJ",
+  "phone": null,
+  "latitude": 51.915959,
+  "longitude": -0.469168
+ },
+ {
+  "osm_id": "node/7212906706",
+  "name": "L'Amour",
+  "category": "Hair",
+  "address": "Whitehorse Vale, Luton, LU3 4DS",
+  "phone": null,
+  "latitude": 51.9199022,
+  "longitude": -0.4379001
+ },
+ {
+  "osm_id": "node/7214284491",
+  "name": "Heads You Win",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton, LU4 0HW",
+  "phone": null,
+  "latitude": 51.8921546,
+  "longitude": -0.4822558
+ },
+ {
+  "osm_id": "node/7214284498",
+  "name": "Sophia's Hair Design",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton, LU4 0HH",
+  "phone": null,
+  "latitude": 51.8923714,
+  "longitude": -0.4786348
+ },
+ {
+  "osm_id": "node/7214284500",
+  "name": "Harmonies Beauty",
+  "category": "Beauty",
+  "address": "Hayhurst Road, Luton, LU4 0DA",
+  "phone": null,
+  "latitude": 51.8922555,
+  "longitude": -0.4786751
+ },
+ {
+  "osm_id": "node/7214284501",
+  "name": "Bella Hair",
+  "category": "Hair",
+  "address": "Hayhurst Road, Luton, LU4 0DA",
+  "phone": null,
+  "latitude": 51.8922986,
+  "longitude": -0.4786885
+ },
+ {
+  "osm_id": "node/7214486861",
+  "name": "Red Barbers",
+  "category": "Barber",
+  "address": "Oak Road, Luton, LU4 8AA",
+  "phone": null,
+  "latitude": 51.8861156,
+  "longitude": -0.4305294
+ },
+ {
+  "osm_id": "node/7214812763",
+  "name": "Nafisa's",
+  "category": "Beauty",
+  "address": "Dunstable Road, Luton, LU4 8JW",
+  "phone": null,
+  "latitude": 51.8897841,
+  "longitude": -0.4417196
+ },
+ {
+  "osm_id": "node/7214812766",
+  "name": "Kingsway Barbers",
+  "category": "Barber",
+  "address": "Dunstable Road, Luton, LU4 8JW",
+  "phone": null,
+  "latitude": 51.8896964,
+  "longitude": -0.4413897
+ },
+ {
+  "osm_id": "node/7214915589",
+  "name": "Red Hairdressers",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton, LU4 8BN",
+  "phone": null,
+  "latitude": 51.8863639,
+  "longitude": -0.429938
+ },
+ {
+  "osm_id": "node/7215011002",
+  "name": "Araisha",
+  "category": "Hair",
+  "address": "Leagrave Road, Luton, LU4 8FG",
+  "phone": null,
+  "latitude": 51.8864004,
+  "longitude": -0.4298562
+ },
+ {
+  "osm_id": "node/7215011019",
+  "name": "Rick-naa House of Beauty",
+  "category": "Beauty",
+  "address": "Dunstable Road, Luton, LU4 8BN",
+  "phone": null,
+  "latitude": 51.8866172,
+  "longitude": -0.4306877
+ },
+ {
+  "osm_id": "node/7215011022",
+  "name": "Iinskin",
+  "category": "Beauty",
+  "address": "Dunstable Road, Luton, LU4 8BN",
+  "phone": null,
+  "latitude": 51.8865485,
+  "longitude": -0.4304771
+ },
+ {
+  "osm_id": "node/7215470725",
+  "name": "Fades",
+  "category": "Hair",
+  "address": "Leagrave Road, Luton, LU4 8HX",
+  "phone": null,
+  "latitude": 51.8879631,
+  "longitude": -0.431432
+ },
+ {
+  "osm_id": "node/7215470738",
+  "name": "RK Hair Salon",
+  "category": "Hair",
+  "address": "Leagrave Road, Luton, LU4 8HX",
+  "phone": null,
+  "latitude": 51.8873026,
+  "longitude": -0.4304878
+ },
+ {
+  "osm_id": "node/7216148222",
+  "name": "Usman's Blend",
+  "category": "Hair",
+  "address": "Leagrave Road, Luton, LU4 8HX",
+  "phone": null,
+  "latitude": 51.8886328,
+  "longitude": -0.4321039
+ },
+ {
+  "osm_id": "node/7216275504",
+  "name": "Sunny Parbers",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton, LU4 8JW",
+  "phone": null,
+  "latitude": 51.8877562,
+  "longitude": -0.4370338
+ },
+ {
+  "osm_id": "node/7216275519",
+  "name": "Tariq's Gents Hairdressers",
+  "category": "Hair",
+  "address": "Dunstable Road, Luton, LU4 8JW",
+  "phone": null,
+  "latitude": 51.8868862,
+  "longitude": -0.4315111
+ },
+ {
+  "osm_id": "node/7221385591",
+  "name": "Cutz",
+  "category": "Hair",
+  "address": "Chester Avenue, Luton, LU4 9SQ",
+  "phone": null,
+  "latitude": 51.8978808,
+  "longitude": -0.4577705
+ },
+ {
+  "osm_id": "way/956158585",
+  "name": "JA Cuts",
+  "category": "Hair",
+  "address": "5 High street, Luton, LU4 9JU",
+  "phone": null,
+  "latitude": 51.9026173,
+  "longitude": -0.4635326
+ },
+ {
+  "osm_id": "way/962608879",
+  "name": "Burns Barber",
+  "category": "Barber",
+  "address": "High Street, Luton, LU4 9LQ",
+  "phone": "+447310 912250",
+  "latitude": 51.9015647,
+  "longitude": -0.4682953
+ }
+]

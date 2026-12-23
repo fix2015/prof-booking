@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { StatusBadge } from "@/components/mobile/StatusBadge";
 import { toast } from "@/hooks/useToast";
-import { getLocale, t } from "@/i18n";
+import { dateLocale, t } from "@/i18n";
 import { cn } from "@/utils/cn";
 import { attendanceOf, focusIndex, nextAttendance, telHref, timelinePhase, type Attendance } from "@/utils/agenda";
 import { localDateString } from "@/utils/slots";
@@ -51,7 +51,7 @@ export function TodayPage() {
 
   const focus = date === today ? focusIndex(items, now) : -1;
   const active = items.filter((i) => i.status !== "cancelled" && i.status !== "no_show");
-  const dayLabel = parseBookingTime(`${date}T12:00:00`).toLocaleDateString(getLocale(), { weekday: "long", day: "numeric", month: "long" });
+  const dayLabel = parseBookingTime(`${date}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <div className="space-y-ds-4 max-w-[768px]">

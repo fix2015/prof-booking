@@ -1,5 +1,5 @@
 import apiClient from "./client";
-import { Provider } from "@/types";
+import { ListingClaim, Provider } from "@/types";
 
 export const providersApi = {
   listPublic: (search?: string) =>
@@ -12,6 +12,12 @@ export const providersApi = {
   getPublic: (id: number) =>
     apiClient.get<Provider>(`/providers/public/${id}`).then((r) => r.data),
 
+  getBySlug: (slug: string) =>
+    apiClient.get<Provider>(`/providers/by-slug/${encodeURIComponent(slug)}`).then((r) => r.data),
+
+  getTown: (slug: string) =>
+    apiClient.get<{ slug: string; name: string; total: number; types: Record<string, number> }>(`/providers/towns/${slug}`).then((r) => r.data),
+
   getById: (id: number) =>
     apiClient.get<Provider>(`/providers/${id}`).then((r) => r.data),
 
@@ -21,6 +27,10 @@ export const providersApi = {
   listAll: () => apiClient.get<Provider[]>("/providers/").then((r) => r.data),
 
   getMy: () => apiClient.get<Provider>("/providers/my").then((r) => r.data),
+
+  getMyClaim: () => apiClient.get<ListingClaim | null>("/providers/my/claim").then((r) => r.data),
+
+  claim: (id: number) => apiClient.post<ListingClaim>(`/providers/${id}/claim`, {}).then((r) => r.data),
 
   create: (data: Partial<Provider>) =>
     apiClient.post<Provider>("/providers/", data).then((r) => r.data),
@@ -50,6 +60,8 @@ export const providersApi = {
     lat?: number;
     lng?: number;
     radius_km?: number;
+    town?: string;
+    business_type?: string;
     skip?: number;
     limit?: number;
   }) =>

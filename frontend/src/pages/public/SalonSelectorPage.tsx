@@ -1,13 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useInfiniteProviders, useProviderCategories } from "@/hooks/useSalon";
 import { useAuthContext } from "@/context/AuthContext";
 import { useLogout } from "@/hooks/useAuth";
 import { professionalsApi } from "@/api/masters";
+import { providersApi } from "@/api/salons";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { CategoryChip } from "@/components/mobile/CategoryChip";
-import { ProviderCard } from "@/components/mobile/ProviderCard";
+import { ProviderList } from "@/components/mobile/ProviderList";
 import { SearchBar } from "@/components/mobile/SearchBar";
 import { FilterBar } from "@/components/mobile/FilterBar";
 import { FilterSheet } from "@/components/mobile/FilterSheet";
@@ -17,28 +18,35 @@ import { localDateString } from "@/utils/slots";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { t } from "@/i18n";
-import { useNextAvailable } from "@/hooks/useBooking";
-import { bookingPrefillUrl } from "@/utils/slots";
-import { useFavourites } from "@/hooks/useFavourites";
-import type { AvailableSlot, Provider } from "@/types";
+import { DiscoverHero } from "@/features/business/DiscoverHero";
+import { HOME_TOWN, TOWNS } from "@/lib/towns";
 
+
+const AREA_KEY = "pb_discover_area";
 
 export function SalonSelectorPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, role } = useAuthContext();
+  const { isAuthenticated, isLoading: isLoadingUser, role } = useAuthContext();
   const showDashboard = isAuthenticated && (role === "provider_owner" || role === "professional" || role === "platform_admin");
   const logout = useLogout();
   const [search, setSearch] = useState("");
   // Last used filters + category are restored on the next visit
   const [initial] = useState(() => loadDiscover(window.localStorage, localDateString(new Date())));
   const [activeCategory, setActiveCategory] = useState(initial.category);
-  const { favourites: saved, toggleFavourite } = useFavourites();
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<FilterValues>(initial.filters);
   useEffect(() => {
     saveDiscover(window.localStorage, { filters, category: activeCategory });
   }, [filters, activeCategory]);
   const { location, status: locationStatus } = useUserLocation(filters.maxDistanceKm > 0);
+
+  // Opens on the home town, where the directory is complete; a typed search or distance filter looks everywhere
+  const [homeTown, setHomeTown] = useState(() => localStorage.getItem(AREA_KEY) !== "all");
+  const town = homeTown && !search && filters.maxDistanceKm === 0 ? HOME_TOWN : undefined;
+  function chooseArea(home: boolean) {
+    setHomeTown(home);
+    localStorage.setItem(AREA_KEY, home ? HOME_TOWN : "all");
+  }
 
   const { data: categories = [] } = useProviderCategories();
 
@@ -52,6 +60,7 @@ export function SalonSelectorPage() {
     q: search || undefined,
     category: activeCategory,
     filters,
+    town,
     // Distance filter waits for the location; without one it is ignored rather than returning nothing
     location: filters.maxDistanceKm > 0 && locationStatus === "locating" ? null : location,
   });
@@ -83,11 +92,15 @@ export function SalonSelectorPage() {
     return () => observer.disconnect();
   }, [handleObserver]);
 
-  function handleToggleSave(id: number) {
-    toggleFavourite(id);
-  }
-
   const hasActiveFilters = countActiveFilters(filters) > 0;
+  const { data: townInfo } = useQuery({
+    queryKey: ["providers", "town", HOME_TOWN], queryFn: () => providersApi.getTown(HOME_TOWN), enabled: !!town,
+  });
+  const wholeTown = town && !hasActiveFilters && activeCategory === "All" ? townInfo : undefined;
+
+  // Introduces ProBook to visitors; signed-in people go straight to search
+  const showHero = !isLoadingUser && !isAuthenticated;
+  const Heading = showHero ? "h2" : "h1";
 
   const HeaderRight = (
     <div className="flex items-center gap-ds-2">
@@ -130,9 +143,11 @@ export function SalonSelectorPage() {
     <div className="flex flex-col min-h-full bg-ds-bg-secondary">
       <AppHeader variant="brand" rightElement={HeaderRight} />
 
+      {showHero && <DiscoverHero />}
+
       {/* Search section */}
       <div className="px-ds-4 pt-ds-5 pb-ds-3 bg-ds-bg-primary">
-        <h1 className="ds-h1 text-ds-text-primary mb-ds-3">{t("providers.find_nearby")}</h1>
+        <Heading className="ds-h1 text-ds-text-primary mb-ds-3">{t("providers.find_nearby")}</Heading>
 
         {/* Search pill */}
         <SearchBar
@@ -182,10 +197,17 @@ export function SalonSelectorPage() {
         ))}
       </div>
 
+      {/* Area */}
+      <div className="flex gap-ds-2 px-ds-4 pt-ds-3">
+        <CategoryChip label={TOWNS[HOME_TOWN]} active={!!town} onClick={() => { setSearch(""); setFilters((f) => ({ ...f, maxDistanceKm: 0 })); chooseArea(true); }} />
+        <CategoryChip label={t("area.everywhere")} active={!town} onClick={() => chooseArea(false)} />
+      </div>
+
       {/* Results header */}
       <div className="flex items-center justify-between px-ds-4 py-ds-2">
         <span className="ds-body-small text-ds-text-secondary">
-          {isLoading ? t("common.loading") : t("providers.count", { count: filtered.length })}
+          {wholeTown && <Link to={`/${HOME_TOWN}`} className="underline underline-offset-4">{t("town.body", { count: wholeTown.total })}</Link>}
+          {!wholeTown && (isLoading ? t("common.loading") : t("providers.count", { count: filtered.length }))}
         </span>
         <Button
           variant="ghost"
@@ -253,20 +275,7 @@ export function SalonSelectorPage() {
         ) : (
           <>
             {(data?.pages ?? []).map((page, i) => (
-              <ProviderPage
-                key={i}
-                providers={page}
-                saved={saved}
-                onToggleSave={handleToggleSave}
-                onOpen={(id) => navigate(`/providers/${id}`)}
-                onSlot={(providerId, slot) =>
-                  navigate(bookingPrefillUrl(providerId, {
-                    date: slot.slot_date,
-                    time: slot.start_time.slice(0, 5),
-                    professionalId: slot.professional_id,
-                  }))
-                }
-              />
+              <ProviderList key={i} providers={page} />
             ))}
             <div ref={sentinelRef} className="h-1" />
             {isFetchingNextPage && (
@@ -286,32 +295,5 @@ export function SalonSelectorPage() {
         resultCount={filtered.length}
       />
     </div>
-  );
-}
-
-/** One loaded page of providers, with their next free slots fetched in a single request. */
-function ProviderPage({ providers, saved, onToggleSave, onOpen, onSlot }: {
-  providers: Provider[];
-  saved: number[];
-  onToggleSave: (id: number) => void;
-  onOpen: (id: number) => void;
-  onSlot: (providerId: number, slot: AvailableSlot) => void;
-}) {
-  const { data: nextSlots } = useNextAvailable(providers.filter((p) => !p.is_demo).map((p) => p.id));
-  return (
-    <>
-      {providers.map((provider) => (
-        <ProviderCard
-          key={provider.id}
-          provider={provider}
-          variant="list"
-          saved={saved.includes(provider.id)}
-          onToggleSave={onToggleSave}
-          onClick={onOpen}
-          nextSlots={nextSlots?.[String(provider.id)]}
-          onSlotSelect={(slot) => onSlot(provider.id, slot)}
-        />
-      ))}
-    </>
   );
 }

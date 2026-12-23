@@ -18,10 +18,10 @@ from app.modules.masters.schemas import (
 from app.modules.masters.services import (
     list_provider_professionals, approve_professional,
     update_professional, get_professional_by_user_id, get_professional_providers,
-    create_professional_with_user,
+    add_owner_to_team, create_professional_with_user,
 )
-from app.modules.salons.services import assert_owner_of_provider
-from app.modules.users.models import User
+from app.modules.salons.services import assert_owner_of_provider, get_owner_provider
+from app.modules.users.models import User, UserRole
 
 router = APIRouter()
 
@@ -39,6 +39,13 @@ def get_my_professional_profile(
     if not professional:
         raise HTTPException(status_code=404, detail="Professional profile not found")
     return professional
+
+
+@router.post("/me/own-provider", response_model=ProfessionalProviderResponse, status_code=201)
+def join_own_provider(current_user: User = Depends(get_current_owner), db: Session = Depends(get_db)):
+    """Owner who also takes clients: adds them to their own team so they can publish working hours."""
+    provider = get_owner_provider(db, current_user)
+    return add_owner_to_team(db, current_user, current_user.name or (provider.name if provider else ""))
 
 
 @router.post("/me/providers/{provider_id}", response_model=ProfessionalProviderResponse, status_code=201)
@@ -273,13 +280,12 @@ def get_professional_stats(
     completed = db.query(SessionModel).filter(
         SessionModel.professional_id == professional_id,
         SessionModel.status == SessionStatus.COMPLETED,
-    ).all()
+    ).count()
 
     return {
         "today_sessions": today_count,
         "week_sessions": week_count,
-        "completed_sessions": len(completed),
-        "total_revenue": sum(s.price or 0 for s in completed),
+        "completed_sessions": completed,
     }
 
 
@@ -426,7 +432,16 @@ def get_professional_provider_list(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    return get_professional_providers(db, professional_id)
+    """Includes pay, so: the professional, an admin, or an owner (their own provider's row only)."""
+    links = get_professional_providers(db, professional_id)
+    professional = get_professional_by_user_id(db, current_user.id)
+    if current_user.role == UserRole.PLATFORM_ADMIN or (professional and professional.id == professional_id):
+        return links
+    provider = get_owner_provider(db, current_user)
+    own = [pp for pp in links if provider and pp.provider_id == provider.id]
+    if not own:
+        raise HTTPException(status_code=403, detail="Access denied")
+    return own
 
 
 # ──────────────────────────────────────────────

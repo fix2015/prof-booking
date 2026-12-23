@@ -11,7 +11,9 @@ def test_lookup_exposes_service_and_professional_for_book_again(client, owner_he
         "client_name": "Jane", "client_phone": "+447700900888", "starts_at": "2030-01-07T11:00:00",
     })
     assert resp.status_code == 201, resp.text
-    history = client.get("/api/v1/booking/lookup", params={"phone": "+447700900888"}).json()
+    history = client.post("/api/v1/booking/find", json={
+        "phone": "+447700900888", "codes": [resp.json()["confirmation_code"]],
+    }).json()
     assert history[0]["service_id"] == svc["id"]
     assert history[0]["professional_id"] == pro_id
     assert history[0]["provider_id"] == provider_id
