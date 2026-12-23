@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Building2, MapPin, Phone, Mail, AlignLeft, Plus } from "lucide-react";
+import { isAxiosError } from "axios";
+import { Building2, Link2, MapPin, Phone, Mail, AlignLeft, Plus } from "lucide-react";
 import { providersApi } from "@/api/salons";
 import { ImageUpload } from "@/components/ui/ImageUpload";
 import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/hooks/useToast";
+import { t } from "@/i18n";
 
 export function SalonProfileEditPage() {
   const qc = useQueryClient();
@@ -39,6 +41,7 @@ export function SalonProfileEditPage() {
 
   const [form, setForm] = useState({
     name: "",
+    slug: "",
     address: "",
     phone: "",
     email: "",
@@ -53,6 +56,7 @@ export function SalonProfileEditPage() {
     if (provider) {
       setForm({
         name: provider.name ?? "",
+        slug: provider.slug ?? "",
         address: provider.address ?? "",
         phone: provider.phone ?? "",
         email: provider.email ?? "",
@@ -73,6 +77,7 @@ export function SalonProfileEditPage() {
     try {
       await updateProvider.mutateAsync({
         name: form.name || undefined,
+        slug: form.slug || undefined,
         address: form.address || undefined,
         phone: form.phone || undefined,
         email: form.email || undefined,
@@ -81,8 +86,9 @@ export function SalonProfileEditPage() {
         longitude: form.longitude,
       });
       toast({ title: "Provider updated", variant: "success" });
-    } catch {
-      toast({ title: "Failed to update provider", variant: "destructive" });
+    } catch (err) {
+      const taken = isAxiosError(err) && err.response?.status === 409;
+      toast({ title: taken ? t("link.taken") : "Failed to update provider", variant: "destructive" });
     }
   };
 
@@ -174,6 +180,24 @@ export function SalonProfileEditPage() {
                 onChange={handleChange("name")}
                 placeholder="Provider name"
               />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="slug" className="flex items-center gap-1.5">
+                <Link2 className="h-3.5 w-3.5" /> {t("link.label")}
+              </Label>
+              <div className="flex items-center gap-ds-2">
+                <span className="ds-body text-ds-text-secondary">probooking.app/@</span>
+                <Input
+                  id="slug"
+                  value={form.slug}
+                  onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-") }))}
+                  pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]"
+                  title={t("link.hint")}
+                  autoCapitalize="none"
+                />
+              </div>
+              <p className="ds-caption text-ds-text-secondary">{t("link.hint")}</p>
             </div>
 
             <div className="space-y-1.5">

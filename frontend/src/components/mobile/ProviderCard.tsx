@@ -88,6 +88,7 @@ export function ProviderCard({ provider, variant = "default", saved = false, onT
         {/* Info */}
         <div className="flex-1 min-w-0 flex flex-col gap-[6px]">
           <p className="ds-body-strong text-ds-text-primary truncate">{provider.name}</p>
+          {provider.address && <p className="ds-caption text-ds-text-secondary truncate">{provider.address}</p>}
           {provider.is_demo && <SampleBadge className="self-start" />}
           {provider.category && (
             <span className="self-start bg-ds-bg-tertiary rounded-ds-xs px-ds-2 py-[3px] ds-badge text-ds-text-secondary">

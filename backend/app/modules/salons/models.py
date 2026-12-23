@@ -14,6 +14,7 @@ class Provider(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
+    slug = Column(String(40), nullable=True, unique=True, index=True)  # /@slug; set once the business has an owner
     address = Column(String(500), nullable=True)
     phone = Column(String(30), nullable=True)
     email = Column(String(255), nullable=True)

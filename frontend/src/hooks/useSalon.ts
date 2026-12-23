@@ -45,23 +45,37 @@ export function useSearchProviders(params: ProviderSearchParams) {
 
 const PAGE_SIZE = 24;
 
+function nextOffset(lastPage: unknown[], allPages: unknown[][]) {
+  if (lastPage.length < PAGE_SIZE) return undefined;
+  return allPages.reduce((sum, page) => sum + page.length, 0);
+}
+
 /** Discover list: text/category search + all filters (rating, open now, distance…), paged. */
-export function useInfiniteProviders(params: { q?: string; category?: string; filters: FilterValues; location: UserLocation | null }) {
+export function useInfiniteProviders(params: { q?: string; category?: string; filters: FilterValues; location: UserLocation | null; town?: string }) {
   return useInfiniteQuery({
     queryKey: ["providers", "search", "infinite", params],
     queryFn: ({ pageParam = 0 }) =>
       providersApi.search({
         q: params.q || undefined,
         category: params.category && params.category !== "All" ? params.category : undefined,
+        town: params.town,
         ...searchParamsFor(params.filters, new Date(), params.location),
         skip: pageParam,
         limit: PAGE_SIZE,
       }),
     initialPageParam: 0,
-    getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.length < PAGE_SIZE) return undefined;
-      return allPages.reduce((sum, page) => sum + page.length, 0);
-    },
+    getNextPageParam: nextOffset,
+  });
+}
+
+/** Businesses of one town, optionally of one type; bookable ones first. */
+export function useTownProviders(town: string, businessType?: string) {
+  return useInfiniteQuery({
+    queryKey: ["providers", "town", town, "list", businessType],
+    queryFn: ({ pageParam }) =>
+      providersApi.search({ town, business_type: businessType || undefined, skip: pageParam, limit: PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: nextOffset,
   });
 }
 

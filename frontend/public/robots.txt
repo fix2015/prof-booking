@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /print/
+Disallow: /claim/
+Disallow: /dashboard
+Disallow: /admin
+Sitemap: https://probooking.app/sitemap.xml

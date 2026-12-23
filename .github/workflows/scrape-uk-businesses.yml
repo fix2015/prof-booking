@@ -105,9 +105,13 @@ jobs:
           # Businesses that were claimed (or have a claim waiting) are kept, not re-imported.
           cur.execute('SELECT lower(name), lower(coalesce(address, %s)) FROM providers', ('',))
           existing = set(cur.fetchall())
+          # Same place under another address (town directories from import_town.py, claimed listings)
+          cur.execute(\"SELECT settings->>'osm_id' FROM providers\")
+          known_osm = {r[0] for r in cur.fetchall()}
           created = 0
           for b in businesses:
               if not b.get('name'): continue
+              if b.get('osm_id') and b['osm_id'] in known_osm: continue
               if (b['name'].lower(), (b.get('address') or '').lower()) in existing: continue
               logo = b.get('logo_url')
               settings = json.dumps({'osm_id':b.get('osm_id',''),'import_source':'scraped-uk-import','source':'openstreetmap','website':b.get('website',''),'opening_hours':b.get('opening_hours',[])})

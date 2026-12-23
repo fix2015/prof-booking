@@ -11,6 +11,7 @@ import { toast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 import { t, type TranslationKey } from "@/i18n";
 import { AdminClaims } from "./AdminClaims";
+import { AdminOutreach } from "./AdminOutreach";
 import type { ReviewReportReason } from "@/api/reviews";
 
 const REPORT_REASON_KEYS: Record<ReviewReportReason, TranslationKey> = {
@@ -173,6 +174,7 @@ export function AdminPanelPage() {
       </div>
 
       <AdminClaims />
+      <AdminOutreach />
 
       {/* Tab bar */}
       <div className="flex gap-ds-1 border-b border-ds-border">

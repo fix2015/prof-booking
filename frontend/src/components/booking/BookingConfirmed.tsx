@@ -4,6 +4,7 @@ import { CalendarPlus, BellRing } from "lucide-react";
 import { dateLocale, t } from "@/i18n";
 import { openBookingIcs, type ReminderResult } from "@/lib/reminders";
 import { parseBookingTime } from "@/utils/reminders";
+import { PoweredBy } from "@/features/site/PoweredBy";
 import { SaveBookingCard } from "./SaveBookingCard";
 import type { BookingConfirmation } from "@/types";
 
@@ -85,6 +86,7 @@ export function BookingConfirmed({ confirmation: c, reminders, onViewBookings }:
       >
         {t("booking.confirmed.view_bookings")}
       </button>
+      <PoweredBy />
     </div>
   );
 }

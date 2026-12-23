@@ -27,6 +27,9 @@ const HelpPage = lazyPage(() => import("@/pages/public/HelpPage"), "HelpPage");
 const TermsPage = lazyPage(() => import("@/pages/public/TermsPage"), "TermsPage");
 const PrivacyPage = lazyPage(() => import("@/pages/public/PrivacyPage"), "PrivacyPage");
 const ClientProfileEditPage = lazyPage(() => import("@/pages/public/ClientProfileEditPage"), "ClientProfileEditPage");
+const HandlePage = lazyPage(() => import("@/pages/public/HandlePage"), "HandlePage");
+const ClaimPage = lazyPage(() => import("@/pages/public/ClaimPage"), "ClaimPage");
+const PrintCardPage = lazyPage(() => import("@/pages/public/PrintCardPage"), "PrintCardPage");
 const BusinessPage = lazyPage(() => import("@/pages/public/BusinessPage"), "BusinessPage");
 const ResetPasswordPage = lazyPage(() => import("@/pages/public/ResetPasswordPage"), "ResetPasswordPage");
 const ClientReviewsPage = lazyPage(() => import("@/pages/public/ClientReviewsPage"), "ClientReviewsPage");
@@ -78,6 +81,10 @@ function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/business" element={<BusinessPage />} />
+        <Route path="/claim/:providerId" element={<ClaimPage />} />
+        <Route path="/print/:kind/:id" element={<PrintCardPage />} />
+        {/* /@mia-nails and /luton; every fixed path above and below wins over it */}
+        <Route path="/:handle" element={<HandlePage />} />
       </Route>
       <Route path="/register" element={<Navigate to="/login?tab=business" replace />} />
       <Route path="/register/professional" element={<ProRegisterRedirect />} />

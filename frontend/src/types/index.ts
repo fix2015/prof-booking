@@ -24,6 +24,8 @@ export interface AuthTokens {
 
 export interface Provider {
   id: number;
+  /** Address of the business's own booking page (/@slug); set once it has an owner */
+  slug?: string | null;
   name: string;
   address?: string;
   phone?: string;

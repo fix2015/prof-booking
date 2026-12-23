@@ -12,6 +12,12 @@ export const providersApi = {
   getPublic: (id: number) =>
     apiClient.get<Provider>(`/providers/public/${id}`).then((r) => r.data),
 
+  getBySlug: (slug: string) =>
+    apiClient.get<Provider>(`/providers/by-slug/${encodeURIComponent(slug)}`).then((r) => r.data),
+
+  getTown: (slug: string) =>
+    apiClient.get<{ slug: string; name: string; total: number; types: Record<string, number> }>(`/providers/towns/${slug}`).then((r) => r.data),
+
   getById: (id: number) =>
     apiClient.get<Provider>(`/providers/${id}`).then((r) => r.data),
 
@@ -54,6 +60,8 @@ export const providersApi = {
     lat?: number;
     lng?: number;
     radius_km?: number;
+    town?: string;
+    business_type?: string;
     skip?: number;
     limit?: number;
   }) =>

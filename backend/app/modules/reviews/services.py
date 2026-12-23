@@ -29,9 +29,13 @@ def hidden_review_ids(db: Session):
 
 
 def visible(db: Session, q: Query) -> Query:
-    """Restrict a Review query to reviews the public may see: published and not hidden by open reports."""
+    """Restrict a Review query to reviews the public may see: published, not hidden by open reports, and written by a
+    real client (sample reviews from seed_demo.py are never shown or counted)."""
     hidden = hidden_review_ids(db)
-    return q.filter(Review.is_published == True, ~Review.id.in_(db.query(hidden.c.review_id)))  # noqa: E712
+    return q.filter(
+        Review.is_published == True, Review.is_demo == False,  # noqa: E712
+        ~Review.id.in_(db.query(hidden.c.review_id)),
+    )
 
 
 def provider_ratings(db: Session, provider_ids: Iterable[int]) -> Dict[int, Tuple[float, int]]:

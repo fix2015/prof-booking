@@ -23,7 +23,7 @@ export function CookieConsent() {
   };
   const button = "flex-1 sm:flex-none h-ds-8 px-ds-4 rounded-ds-md border border-ds-border ds-label text-ds-text-primary hover:bg-ds-bg-tertiary";
   return (
-    <div ref={ref} role="region" aria-label={t("cookies.title")} className="fixed bottom-0 inset-x-0 z-40 bg-ds-bg-primary border-t border-ds-border shadow-lg px-ds-4 py-ds-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+    <div ref={ref} role="region" aria-label={t("cookies.title")} className="print:hidden fixed bottom-0 inset-x-0 z-40 bg-ds-bg-primary border-t border-ds-border shadow-lg px-ds-4 py-ds-2 pb-[max(8px,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-[768px] flex flex-wrap items-center gap-ds-2">
         <p className="flex-1 min-w-[240px] ds-caption text-ds-text-secondary">
           {t("cookies.body")} <Link to="/privacy" className="underline text-ds-text-primary">{t("cookies.policy")}</Link>

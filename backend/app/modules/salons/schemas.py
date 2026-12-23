@@ -1,6 +1,8 @@
 from pydantic import BaseModel, EmailStr, Field
-from typing import Optional
+from typing import Dict, Optional
 from datetime import datetime
+
+SLUG_PATTERN = r"^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$"
 
 
 class ProviderCreate(BaseModel):
@@ -17,6 +19,7 @@ class ProviderCreate(BaseModel):
 
 
 class ProviderUpdate(BaseModel):
+    slug: Optional[str] = Field(default=None, pattern=SLUG_PATTERN)
     name: Optional[str] = None
     address: Optional[str] = None
     phone: Optional[str] = None
@@ -34,6 +37,7 @@ class ProviderUpdate(BaseModel):
 
 class ProviderResponse(BaseModel):
     id: int
+    slug: Optional[str] = None
     name: str
     address: Optional[str]
     phone: Optional[str]
@@ -56,6 +60,7 @@ class ProviderResponse(BaseModel):
 class ProviderPublic(BaseModel):
     """Public-facing provider info for client discovery."""
     id: int
+    slug: Optional[str] = None  # address of the business's own booking page (/@slug)
     name: str
     address: Optional[str]
     phone: Optional[str]
@@ -73,6 +78,13 @@ class ProviderPublic(BaseModel):
     distance_km: Optional[float] = None  # set by /providers/search when the caller's location is given
 
     model_config = {"from_attributes": True}
+
+
+class TownResponse(BaseModel):
+    slug: str
+    name: str
+    total: int
+    types: Dict[str, int]  # business type -> number of listings, most common first
 
 
 class ClaimCreate(BaseModel):

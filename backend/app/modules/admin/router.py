@@ -23,7 +23,7 @@ router = APIRouter()
 @router.get("/providers")
 def admin_list_providers(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, le=500),
+    limit: int = Query(5000, le=5000),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_admin),
 ):

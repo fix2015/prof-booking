@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { addDays, format } from "date-fns";
 import { calendarApi } from "@/api/calendar";
 import { professionalsApi } from "@/api/masters";
@@ -57,7 +58,14 @@ export function OwnerSetup({ provider }: Readonly<{ provider: Provider }>) {
           <CardContent className="p-4 pt-4 flex flex-col gap-ds-2">
             <h2 className="ds-h4 text-ds-text-primary">{t("share.title")}</h2>
             <p className="ds-body text-ds-text-secondary">{t("share.body")}</p>
-            <ShareLink url={siteUrl(`/book/${provider.id}`)} />
+            <ShareLink url={siteUrl(provider.slug ? `/@${provider.slug}` : `/book/${provider.id}`)} />
+            {provider.slug && (
+              <div className="flex flex-wrap gap-ds-4 ds-body text-ds-interactive underline underline-offset-4">
+                <Link to={`/@${provider.slug}`}>{t("share.open")}</Link>
+                <Link to={`/print/book/${provider.slug}`}>{t("share.print")}</Link>
+                <Link to="/profile/provider">{t("share.change")}</Link>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

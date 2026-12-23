@@ -6,6 +6,7 @@ import { usePublicProvider } from "@/hooks/useSalon";
 import { useProviderProfessionalsPublic } from "@/hooks/useMaster";
 import { useAvailability, useAvailableDates, useCreateBooking } from "@/hooks/useBooking";
 import { servicesApi } from "@/api/services";
+import { PoweredBy } from "@/features/site/PoweredBy";
 import { AppHeader } from "@/components/mobile/AppHeader";
 import { MobileAvatar } from "@/components/mobile/MobileAvatar";
 import { TimeSlotButton } from "@/components/mobile/TimeSlotButton";
@@ -264,7 +265,7 @@ export function PublicBookingPage() {
             )}
           </div>
           <button
-            onClick={() => navigate(`/providers/${id}`)}
+            onClick={() => navigate(provider.slug ? `/@${provider.slug}` : `/providers/${id}`)}
             className="ds-caption text-ds-interactive flex-shrink-0"
           >
             {t("booking.view")}
@@ -538,6 +539,7 @@ export function PublicBookingPage() {
           )}
         </div>
       )}
+      <PoweredBy />
     </div>
   );
 }

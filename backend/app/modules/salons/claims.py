@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.alerts import notify_admin
 from app.modules.salons.models import ClaimStatus, Provider, ProviderClaim, ProviderOwner
-from app.modules.salons.services import get_provider_or_404
+from app.modules.salons.services import get_provider_or_404, unique_slug
 from app.modules.users.models import User
 
 IMPORT_MARKER = "import_source"  # settings key the weekly importer uses to find (and delete) its own rows
@@ -47,6 +47,7 @@ def resolve_claim(db: Session, claim_id: int, approve: bool) -> ProviderClaim:
         ).first():
             raise HTTPException(status_code=409, detail="This business or this user already has an owner record")
         db.add(ProviderOwner(user_id=claim.user_id, provider_id=provider.id))
+        provider.slug = provider.slug or unique_slug(db, provider.name)
         _drop_imported_content(provider)
         # Competing claims for the same listing can no longer succeed
         db.query(ProviderClaim).filter(
