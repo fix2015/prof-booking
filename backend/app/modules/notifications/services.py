@@ -3,6 +3,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.email import send_email
 from app.modules.notifications.models import Notification, NotificationType, NotificationStatus
 
 
@@ -18,30 +19,6 @@ def _send_sms(to: str, body: str) -> bool:
             from_=settings.TWILIO_FROM_NUMBER,
             body=body,
         )
-        return True
-    except Exception:
-        return False
-
-
-def _send_email(to: str, subject: str, body: str) -> bool:
-    """Send email via SMTP."""
-    if not settings.SMTP_HOST or not settings.SMTP_USER:
-        return False
-    try:
-        import smtplib
-        from email.mime.text import MIMEText
-        from email.mime.multipart import MIMEMultipart
-
-        msg = MIMEMultipart("alternative")
-        msg["Subject"] = subject
-        msg["From"] = f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM}>"
-        msg["To"] = to
-        msg.attach(MIMEText(body, "html"))
-
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as smtp:
-            smtp.starttls()
-            smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-            smtp.sendmail(settings.EMAIL_FROM, to, msg.as_string())
         return True
     except Exception:
         return False
@@ -78,7 +55,7 @@ def send_booking_confirmation(db: Session, session_id: int) -> None:
         <p>Booking reference: <strong>#{session.id}</strong></p>
         <p>Thank you for choosing us!</p>
         """
-        email_ok = _send_email(session.client_email, "Booking Confirmation", html_body)
+        email_ok = send_email(session.client_email, "Booking Confirmation", html_body)
         _save_notification(
             db,
             session_id=session_id,
