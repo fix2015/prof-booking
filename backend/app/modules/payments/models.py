@@ -26,7 +26,7 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id = Column(Integer, primary_key=True, index=True)
-    session_id = Column(Integer, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False, unique=True)
+    session_id = Column(Integer, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False, index=True)
     stripe_payment_intent_id = Column(String(255), unique=True, nullable=True, index=True)
     stripe_checkout_session_id = Column(String(255), unique=True, nullable=True, index=True)
     amount = Column(Float, nullable=False)
@@ -38,7 +38,7 @@ class Payment(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    session = relationship("Session", back_populates="payment")
+    session = relationship("Session", back_populates="payments")
 
     __table_args__ = (
         Index("ix_payments_status", "status"),

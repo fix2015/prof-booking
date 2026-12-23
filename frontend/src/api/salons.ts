@@ -1,5 +1,5 @@
 import apiClient from "./client";
-import { Provider } from "@/types";
+import { ListingClaim, Provider } from "@/types";
 
 export const providersApi = {
   listPublic: (search?: string) =>
@@ -21,6 +21,10 @@ export const providersApi = {
   listAll: () => apiClient.get<Provider[]>("/providers/").then((r) => r.data),
 
   getMy: () => apiClient.get<Provider>("/providers/my").then((r) => r.data),
+
+  getMyClaim: () => apiClient.get<ListingClaim | null>("/providers/my/claim").then((r) => r.data),
+
+  claim: (id: number) => apiClient.post<ListingClaim>(`/providers/${id}/claim`, {}).then((r) => r.data),
 
   create: (data: Partial<Provider>) =>
     apiClient.post<Provider>("/providers/", data).then((r) => r.data),

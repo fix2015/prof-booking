@@ -20,12 +20,13 @@ import { t } from "@/i18n";
 import { useNextAvailable } from "@/hooks/useBooking";
 import { bookingPrefillUrl } from "@/utils/slots";
 import { useFavourites } from "@/hooks/useFavourites";
+import { DiscoverHero } from "@/features/business/DiscoverHero";
 import type { AvailableSlot, Provider } from "@/types";
 
 
 export function SalonSelectorPage() {
   const navigate = useNavigate();
-  const { isAuthenticated, role } = useAuthContext();
+  const { isAuthenticated, isLoading: isLoadingUser, role } = useAuthContext();
   const showDashboard = isAuthenticated && (role === "provider_owner" || role === "professional" || role === "platform_admin");
   const logout = useLogout();
   const [search, setSearch] = useState("");
@@ -89,6 +90,10 @@ export function SalonSelectorPage() {
 
   const hasActiveFilters = countActiveFilters(filters) > 0;
 
+  // Introduces ProBook to visitors; signed-in people go straight to search
+  const showHero = !isLoadingUser && !isAuthenticated;
+  const Heading = showHero ? "h2" : "h1";
+
   const HeaderRight = (
     <div className="flex items-center gap-ds-2">
       <LanguageSwitcher />
@@ -130,9 +135,11 @@ export function SalonSelectorPage() {
     <div className="flex flex-col min-h-full bg-ds-bg-secondary">
       <AppHeader variant="brand" rightElement={HeaderRight} />
 
+      {showHero && <DiscoverHero />}
+
       {/* Search section */}
       <div className="px-ds-4 pt-ds-5 pb-ds-3 bg-ds-bg-primary">
-        <h1 className="ds-h1 text-ds-text-primary mb-ds-3">{t("providers.find_nearby")}</h1>
+        <Heading className="ds-h1 text-ds-text-primary mb-ds-3">{t("providers.find_nearby")}</Heading>
 
         {/* Search pill */}
         <SearchBar
@@ -308,7 +315,7 @@ function ProviderPage({ providers, saved, onToggleSave, onOpen, onSlot }: {
           saved={saved.includes(provider.id)}
           onToggleSave={onToggleSave}
           onClick={onOpen}
-          nextSlots={nextSlots?.[String(provider.id)]}
+          nextSlots={provider.is_claimed === false ? undefined : nextSlots?.[String(provider.id)]}
           onSlotSelect={(slot) => onSlot(provider.id, slot)}
         />
       ))}

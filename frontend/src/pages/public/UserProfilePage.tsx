@@ -1,14 +1,15 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useAuthContext } from "@/context/AuthContext";
 import { useLogout } from "@/hooks/useAuth";
 import { useGuestSession } from "@/hooks/useGuestSession";
-import { bookingApi, BookingLookupResult } from "@/api/booking";
+import { useClientBookings } from "@/hooks/useClientBookings";
+import { parseBookingTime } from "@/utils/reminders";
 import { usersApi } from "@/api/users";
 import { uploadsApi } from "@/api/uploads";
 import { AppHeader } from "@/components/mobile/AppHeader";
-import { t } from "@/i18n";
+import { dateLocale, t } from "@/i18n";
 import { SignInMethods } from "@/features/auth/SignInMethods";
 
 function IconCircle({ children }: { children: React.ReactNode }) {
@@ -91,7 +92,8 @@ export function UserProfilePage() {
       window.location.href = "/";
     },
   });
-  const { guestProfile, guestBookings } = useGuestSession();
+  const { guestProfile } = useGuestSession();
+  const { upcoming } = useClientBookings();
   const isClient = isAuthenticated && role === "client";
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -109,36 +111,15 @@ export function UserProfilePage() {
     if (file) uploadAvatar.mutate(file);
   }
 
-  const lookupPhone = isClient ? user?.phone : guestProfile?.phone;
-  const { data: clientBookings = [] } = useQuery<BookingLookupResult[]>({
-    queryKey: ["client-bookings", lookupPhone],
-    queryFn: () => bookingApi.lookupByPhone(lookupPhone!),
-    enabled: !!lookupPhone,
-    staleTime: 0,
-  });
-
   const displayName = isAuthenticated && user
     ? (user.name || user.email.split("@")[0])
     : (guestProfile?.name || t("profile.guest"));
-
-  // For both guests and auth clients: use API lookup
-  const guestUpcomingCount = !isAuthenticated ? clientBookings.filter((b) => new Date(b.starts_at) >= new Date()).length : null;
-  const clientUpcomingCount = isClient ? clientBookings.filter((b) => new Date(b.starts_at) >= new Date()).length : null;
-
-  const SettingsButton = (
-    <button aria-label={t("common.settings")} className="size-[32px] rounded-full bg-ds-bg-secondary flex items-center justify-center text-ds-text-primary">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-        <circle cx="10" cy="10" r="2" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    </button>
-  );
 
   const outerBg = isAuthenticated ? "bg-ds-bg-primary" : "bg-ds-bg-secondary";
 
   return (
     <div className={`flex flex-col min-h-full ${outerBg}`}>
-      <AppHeader variant="title-action" title={t("profile.page_title")} rightElement={SettingsButton} />
+      <AppHeader variant="title-action" title={t("profile.page_title")} />
 
       {/* Hidden file input for avatar upload */}
       {isAuthenticated && (
@@ -193,15 +174,9 @@ export function UserProfilePage() {
           }
           label={t("profile.my_bookings")}
           subtitle={
-            guestUpcomingCount !== null
-              ? guestUpcomingCount > 0
-                ? t("profile.guest_bookings_count", { count: String(guestUpcomingCount) })
+            isAuthenticated && !isClient ? undefined
+              : upcoming.length > 0 ? t("profile.guest_bookings_count", { count: String(upcoming.length) })
                 : t("profile.no_bookings")
-              : clientUpcomingCount !== null
-                ? clientUpcomingCount > 0
-                  ? t("profile.guest_bookings_count", { count: String(clientUpcomingCount) })
-                  : t("profile.no_bookings")
-                : undefined
           }
           onClick={() => {
             if (isClient || !isAuthenticated) {
@@ -222,19 +197,7 @@ export function UserProfilePage() {
             onClick={() => navigate("/reviews/client")}
           />
         )}
-        {isAuthenticated && (
-          <MenuRow
-            icon={
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <rect x="1" y="4" width="16" height="11" rx="2" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M1 8H17" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            }
-            label={t("profile.payment_methods")}
-            onClick={() => {}}
-          />
-        )}
-        {isAuthenticated && (
+        {isAuthenticated && !isClient && (
           <MenuRow
             icon={
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -263,12 +226,12 @@ export function UserProfilePage() {
 
       {/* Legal links */}
       <div className="flex items-center justify-center gap-4 mt-ds-3 px-ds-4">
-        <button onClick={() => navigate("/terms")} className="text-[12px] text-gray-400 hover:text-gray-600">
-          Terms of Service
+        <button onClick={() => navigate("/terms")} className="ds-caption text-ds-text-secondary hover:text-ds-text-primary">
+          {t("login.terms_of_service")}
         </button>
-        <span className="text-gray-300">|</span>
-        <button onClick={() => navigate("/privacy")} className="text-[12px] text-gray-400 hover:text-gray-600">
-          Privacy Policy
+        <span className="text-ds-text-disabled">|</span>
+        <button onClick={() => navigate("/privacy")} className="ds-caption text-ds-text-secondary hover:text-ds-text-primary">
+          {t("login.privacy_policy")}
         </button>
       </div>
 
@@ -329,11 +292,7 @@ export function UserProfilePage() {
 
       {/* Next booking preview */}
       {(() => {
-        const allBookings = clientBookings.length > 0 ? clientBookings : guestBookings;
-        const now = new Date();
-        const next = allBookings
-          .filter((b) => new Date(b.starts_at) >= now && ("status" in b ? b.status !== "cancelled" : true))
-          .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())[0];
+        const next = upcoming[0];
         if (!next) return null;
         return (
           <button
@@ -346,12 +305,12 @@ export function UserProfilePage() {
                 <p className="ds-body-strong text-ds-text-primary truncate">{next.service_name ?? t("profile.my_bookings")}</p>
                 <p className="ds-caption text-ds-text-secondary truncate">{next.provider_name}</p>
               </div>
-              <span className="ds-caption text-ds-interactive font-semibold shrink-0">View all →</span>
+              <span className="ds-caption text-ds-interactive font-semibold shrink-0">{t("booking.confirmed.view_bookings")} →</span>
             </div>
             <span className="ds-caption text-ds-text-secondary">
-              {new Date(next.starts_at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+              {parseBookingTime(next.starts_at).toLocaleDateString(dateLocale(), { weekday: "short", month: "short", day: "numeric" })}
               {" · "}
-              {new Date(next.starts_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+              {next.starts_at.slice(11, 16)}
             </span>
           </button>
         );

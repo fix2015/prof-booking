@@ -1,12 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func, text
-from typing import Literal, Optional
+from typing import List, Literal, Optional
 
 from app.database import get_db
 from app.dependencies import get_current_admin
 from app.modules.users.models import User, UserRole
-from app.modules.salons.models import Provider
+from app.modules.users.schemas import UserResponse
+from app.modules.salons.claims import resolve_claim
+from app.modules.salons.models import Provider, ProviderClaim
+from app.modules.salons.schemas import AdminClaimResponse
 from app.modules.reviews.models import Review, ReviewReport, ReviewReportStatus
 from app.modules.reviews.schemas import ReviewReportUpdate
 from app.modules.reviews.services import HIDE_THRESHOLD
@@ -58,7 +61,7 @@ def admin_delete_provider(
 
 # ── Users / Professionals ─────────────────────────────────────────────────────
 
-@router.get("/users")
+@router.get("/users", response_model=List[UserResponse])  # never the raw row: it holds the password hash
 def admin_list_users(
     role: Optional[UserRole] = Query(None),
     skip: int = Query(0, ge=0),
@@ -113,6 +116,37 @@ def admin_delete_user(
     # Delete the user — PostgreSQL cascades to professionals, refresh_tokens, etc.
     db.execute(text("DELETE FROM users WHERE id = :uid"), {"uid": user_id})
     db.commit()
+
+
+# ── Listing claims ────────────────────────────────────────────────────────────
+
+@router.get("/claims", response_model=List[AdminClaimResponse])
+def admin_list_claims(
+    status: Literal["pending", "approved", "rejected"] = Query("pending"),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Owners asking to take over a listing. Check they really run the business before approving."""
+    claims = db.query(ProviderClaim).filter(ProviderClaim.status == status).order_by(ProviderClaim.id).limit(200).all()
+    return [
+        AdminClaimResponse(
+            id=c.id, provider_id=c.provider_id, provider_name=c.provider.name, status=c.status, message=c.message,
+            created_at=c.created_at, provider_address=c.provider.address, provider_phone=c.provider.phone,
+            user_email=c.user.email, user_phone=c.user.phone, user_name=c.user.name,
+        )
+        for c in claims
+    ]
+
+
+@router.patch("/claims/{claim_id}")
+def admin_resolve_claim(
+    claim_id: int,
+    approve: bool = Query(...),
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    claim = resolve_claim(db, claim_id, approve)
+    return {"id": claim.id, "status": claim.status}
 
 
 # ── Reviews ───────────────────────────────────────────────────────────────────

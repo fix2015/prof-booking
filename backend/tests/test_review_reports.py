@@ -1,12 +1,29 @@
 """Report objectionable reviews + admin moderation (App Store guideline 1.2)."""
+from datetime import datetime, timedelta
+
+from app.modules.booking.services import confirmation_code_for
+from app.modules.sessions.models import Session as Booking, SessionStatus
 from app.modules.users.models import User, UserRole
 
 
-def _review(client, professional_headers, name="Angry Guest", phone="+447700900123", rating=1):
+def completed_visit(db, professional_id, provider_id, name="Ann", phone="07700900111", **extra):
+    starts = datetime(2026, 1, 5, 10)
+    visit = Booking(**{
+        "professional_id": professional_id, "provider_id": provider_id, "client_name": name, "client_phone": phone,
+        "starts_at": starts, "ends_at": starts + timedelta(hours=1), "duration_minutes": 60,
+        "status": SessionStatus.COMPLETED, **extra,
+    })
+    db.add(visit)
+    db.commit()
+    return visit
+
+
+def _review(client, db, professional_headers, name="Angry Guest", phone="+447700900123", rating=1):
     pro = client.get("/api/v1/professionals/me", headers=professional_headers).json()
+    visit = completed_visit(db, pro["id"], pro["professional_providers"][0]["provider_id"], name, phone)
     resp = client.post("/api/v1/reviews/", json={
-        "professional_id": pro["id"], "client_name": name, "client_phone": phone, "rating": rating,
-        "comment": "rude text",
+        "session_id": visit.id, "client_phone": phone, "confirmation_code": confirmation_code_for(visit.id),
+        "rating": rating, "comment": "rude text",
     })
     assert resp.status_code == 201
     return resp.json()
@@ -36,16 +53,16 @@ def _provider(client, review):
     return client.get(f"/api/v1/providers/public/{review['provider_id']}").json()
 
 
-def test_review_exposes_author_key_not_phone(client, professional_headers):
-    review = _review(client, professional_headers)
+def test_review_exposes_author_key_not_phone(client, professional_headers, db):
+    review = _review(client, db, professional_headers)
     assert len(review["author_key"]) == 16
     assert "client_phone" not in review
-    again = _review(client, professional_headers, name="Other Name")   # same phone → same author
+    again = _review(client, db, professional_headers, name="Other Name")   # same phone → same author
     assert again["author_key"] == review["author_key"]
 
 
-def test_report_requires_auth_and_rejects_duplicates(client, professional_headers):
-    review = _review(client, professional_headers)
+def test_report_requires_auth_and_rejects_duplicates(client, professional_headers, db):
+    review = _review(client, db, professional_headers)
     url = f"/api/v1/reviews/{review['id']}/report"
     assert client.post(url, json={"reason": "spam"}).status_code == 401
 
@@ -62,8 +79,8 @@ def test_report_requires_auth_and_rejects_duplicates(client, professional_header
 
 
 def test_three_open_reports_hide_review_and_its_rating_until_resolved(client, db, professional_headers):
-    good = _review(client, professional_headers, name="Happy", phone="+447700900200", rating=5)
-    bad = _review(client, professional_headers, rating=1)
+    good = _review(client, db, professional_headers, name="Happy", phone="+447700900200", rating=5)
+    bad = _review(client, db, professional_headers, rating=1)
     assert _provider(client, bad)["review_count"] == 2
     assert _provider(client, bad)["avg_rating"] == 3.0
 
@@ -93,7 +110,7 @@ def test_three_open_reports_hide_review_and_its_rating_until_resolved(client, db
 
 
 def test_admin_report_endpoints_are_admin_only(client, db, professional_headers):
-    review = _review(client, professional_headers)
+    review = _review(client, db, professional_headers)
     reporter = _user(client, 1)
     rep = client.post(f"/api/v1/reviews/{review['id']}/report", json={"reason": "spam"}, headers=reporter).json()
 

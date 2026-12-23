@@ -36,6 +36,8 @@ export interface Provider {
   latitude?: number;
   longitude?: number;
   is_demo?: boolean;
+  /** false: directory listing whose business has not joined, so it can't be booked */
+  is_claimed?: boolean;
   is_active: boolean;
   created_at: string;
   settings?: Record<string, unknown>;
@@ -172,6 +174,15 @@ export interface BookingConfirmation {
   ends_at: string;
   price?: number;
   confirmation_code: string;
+}
+
+export interface ListingClaim {
+  id: number;
+  provider_id: number;
+  provider_name: string;
+  status: "pending" | "approved" | "rejected";
+  message?: string | null;
+  created_at: string;
 }
 
 export interface Payment {

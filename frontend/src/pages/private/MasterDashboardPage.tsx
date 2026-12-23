@@ -1,13 +1,5 @@
-import { Scissors, Calendar, Clock, Image, Search } from "lucide-react";
+import { Scissors, Calendar, Clock, Image, PoundSterling, Search } from "lucide-react";
 
-function PoundIcon({ className }: { className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M18 20H6a2 2 0 0 0 2-2V9a4 4 0 0 1 8 0" />
-      <line x1="5" y1="14" x2="15" y2="14" />
-    </svg>
-  );
-}
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { SessionsList } from "@/components/dashboard/SessionsList";
@@ -21,6 +13,10 @@ import { useTodaySessions, useSessions } from "@/hooks/useBooking";
 import { useMyProfessionalProfile, useUpdateProfessionalProfile } from "@/hooks/useMaster";
 import { professionalsApi } from "@/api/masters";
 import { formatCurrency } from "@/utils/formatters";
+import { calendarApi } from "@/api/calendar";
+import { servicesApi } from "@/api/services";
+import { SetupChecklist } from "@/features/setup/SetupChecklist";
+import { t } from "@/i18n";
 import { format, subDays } from "date-fns";
 
 export function MasterDashboardPage() {
@@ -48,6 +44,12 @@ export function MasterDashboardPage() {
   const removePhoto = useMutation({
     mutationFn: (id: number) => professionalsApi.deletePhoto(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["professional-photos", "me"] }),
+  });
+
+  const { data: services } = useQuery({ queryKey: ["services", "my"], queryFn: () => servicesApi.listMy() });
+  const { data: slots } = useQuery({
+    queryKey: ["work-slots", format(new Date(), "yyyy-MM-dd"), undefined],
+    queryFn: () => calendarApi.getMySlots(format(new Date(), "yyyy-MM-dd")),
   });
 
   const totalMonthlyEarnings = monthlySessions?.reduce(
@@ -88,6 +90,17 @@ export function MasterDashboardPage() {
         </Link>
       </div>
 
+      {professional && services && slots && (
+        <SetupChecklist
+          steps={[
+            { label: t("setup.join_salon"), done: !!professional.professional_providers?.some((p) => p.status === "active"), href: "/find-providers" },
+            { label: t("setup.services"), done: services.length > 0, href: "/services" },
+            { label: t("setup.hours"), done: slots.length > 0, href: "/calendar?hours=1" },
+            { label: t("setup.photo"), done: !!professional.avatar_url, href: "/profile/professional" },
+          ]}
+        />
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 items-stretch">
         <StatsCard
@@ -105,24 +118,24 @@ export function MasterDashboardPage() {
           href="/sessions"
         />
         <StatsCard
-          title="This Month"
+          title="Last 30 days"
           value={monthlySessions?.length ?? 0}
-          subtitle="sessions"
+          subtitle="completed sessions"
           icon={Calendar}
           color="slate"
           href="/calendar"
         />
         <StatsCard
-          title="Today's Earnings"
+          title="Today's Takings"
           value={formatCurrency(todayEarnings)}
-          icon={PoundIcon}
+          icon={PoundSterling}
           color="slate"
           href="/analytics/professional"
         />
         <StatsCard
-          title="Monthly Earnings"
+          title="Takings, last 30 days"
           value={formatCurrency(totalMonthlyEarnings)}
-          icon={PoundIcon}
+          icon={PoundSterling}
           color="slate"
           href="/analytics/professional"
         />

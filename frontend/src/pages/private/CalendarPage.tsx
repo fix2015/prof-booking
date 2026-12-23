@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+import { WeeklyHours } from "@/features/setup/WeeklyHours";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Copy, RefreshCw, Unlink } from "lucide-react";
@@ -280,6 +282,8 @@ export function CalendarPage() {
   const isOwner = role === "provider_owner" || role === "platform_admin";
 
   const { data: professional, isLoading: professionalLoading } = useMyProfessionalProfile();
+  // Owners who also take clients have a professional profile and publish their own hours here
+  const canPublish = !isOwner || !!professional;
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filterProfessionalId, setFilterProfessionalId] = useState<number | undefined>(undefined);
 
@@ -313,6 +317,8 @@ export function CalendarPage() {
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
   const [editingSlot, setEditingSlot] = useState<WorkSlot | null>(null);
   const [showCopyPanel, setShowCopyPanel] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [showHours, setShowHours] = useState(searchParams.has("hours")); // opened from the setup checklist
 
   if (!isOwner && professionalLoading) return <Spinner className="mx-auto mt-20" />;
   if (!isOwner && !professional) {
@@ -325,7 +331,7 @@ export function CalendarPage() {
 
   const providerId = isOwner
     ? myProvider?.id
-    : professional?.professional_providers?.[0]?.provider_id;
+    : professional?.professional_providers?.find((p) => p.status === "active")?.provider_id;
 
   const handleAddSlot = async (date: Date, start: string, end: string) => {
     if (!providerId) {
@@ -406,8 +412,9 @@ export function CalendarPage() {
               ))}
             </select>
           )}
-          {!isOwner && (
+          {canPublish && (
             <>
+              <Button size="sm" onClick={() => setShowHours(!showHours)}>{t("hours.title")}</Button>
               <GoogleCalendarSync />
               <Button variant="outline" size="sm" onClick={() => setShowCopyPanel(!showCopyPanel)}>
                 <Copy className="mr-2 h-4 w-4" />
@@ -418,8 +425,10 @@ export function CalendarPage() {
         </div>
       </div>
 
+      {canPublish && providerId && showHours && <WeeklyHours providerId={providerId} onDone={() => setShowHours(false)} />}
+
       {/* Copy schedule panel — only for professionals */}
-      {!isOwner && showCopyPanel && (
+      {canPublish && showCopyPanel && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Copy Schedule</CardTitle>
@@ -460,9 +469,9 @@ export function CalendarPage() {
       <BookingCalendar
         workSlots={workSlots}
         sessions={sessions}
-        onAddSlot={isOwner ? undefined : handleAddSlot}
-        onRemoveSlot={isOwner ? undefined : handleRemoveSlot}
-        onSlotClick={isOwner ? undefined : setEditingSlot}
+        onAddSlot={canPublish ? handleAddSlot : undefined}
+        onRemoveSlot={canPublish ? handleRemoveSlot : undefined}
+        onSlotClick={canPublish ? setEditingSlot : undefined}
         onSessionClick={setSelectedSession}
         onDateChange={setCurrentDate}
       />

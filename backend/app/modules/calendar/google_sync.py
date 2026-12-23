@@ -13,6 +13,7 @@ from typing import Optional
 from urllib.parse import urlencode
 
 import httpx
+from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -25,6 +26,21 @@ GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 GOOGLE_CALENDAR_API = "https://www.googleapis.com/calendar/v3"
 SCOPES = "https://www.googleapis.com/auth/calendar.readonly"
+
+
+def sign_oauth_state(user_id: int) -> str:
+    """Signed and short-lived: a bare user id would let anyone attach their Google account to another user."""
+    return jwt.encode(
+        {"gcal": user_id, "exp": datetime.utcnow() + timedelta(minutes=15)},
+        settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM,
+    )
+
+
+def read_oauth_state(state: str) -> int | None:
+    try:
+        return int(jwt.decode(state, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])["gcal"])
+    except (JWTError, KeyError, ValueError):
+        return None
 
 
 def get_auth_url(state: str) -> str:

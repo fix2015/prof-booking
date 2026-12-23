@@ -13,11 +13,13 @@ def create_provider_for_owner(
     provider_name: str,
     provider_address: str,
     worker_payment_amount: float = 0.0,
+    phone: Optional[str] = None,
 ) -> Provider:
     provider = Provider(
         name=provider_name,
         address=provider_address,
         worker_payment_amount=worker_payment_amount,
+        phone=phone,
     )
     db.add(provider)
     db.flush()
@@ -53,7 +55,8 @@ def list_providers(db: Session, skip: int = 0, limit: int = 50, search: Optional
         q = q.filter(
             (Provider.name.ilike(f"%{search}%")) | (Provider.category.ilike(f"%{search}%"))
         )
-    return q.offset(skip).limit(limit).all()
+    # Stable order for paging; businesses that take bookings come before unclaimed directory listings
+    return q.order_by(~Provider.owner.has(), Provider.id).offset(skip).limit(limit).all()
 
 
 def update_provider(db: Session, provider: Provider, data: ProviderUpdate) -> Provider:

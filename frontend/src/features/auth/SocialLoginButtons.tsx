@@ -28,7 +28,7 @@ function GoogleLogo() {
  * "Continue with Apple" / "Continue with Google" + "or" divider, shown above the email forms on the
  * Sign in and Create account tabs. New social accounts are clients. Renders nothing when unavailable.
  */
-export function SocialLoginButtons({ onSignedIn }: Readonly<{ onSignedIn: (tokens: SocialAuthTokens) => void }>) {
+export function SocialLoginButtons({ onSignedIn }: Readonly<{ onSignedIn?: (tokens: SocialAuthTokens) => void }>) {
   const { login } = useAuthContext();
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [error, setError] = useState("");
@@ -52,8 +52,8 @@ export function SocialLoginButtons({ onSignedIn }: Readonly<{ onSignedIn: (token
       const credential = await signInWithProvider(provider);
       if (!credential.token) throw new Error(t("auth.socialFailed"));
       const tokens = await authApi.social(credential);
-      login(tokens);
-      onSignedIn(tokens);
+      await login(tokens);
+      onSignedIn?.(tokens);
     } catch (err) {
       if (!isCancelled(err)) {
         const detail = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail;

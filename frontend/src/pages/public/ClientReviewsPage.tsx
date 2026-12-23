@@ -1,10 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthContext } from "@/context/AuthContext";
-import { useGuestSession } from "@/hooks/useGuestSession";
 import { reviewsApi } from "@/api/reviews";
 import { AppHeader } from "@/components/mobile/AppHeader";
-import { t } from "@/i18n";
+import { dateLocale, t } from "@/i18n";
 import type { Review } from "@/types";
 
 function StarRating({ rating }: { rating: number }) {
@@ -30,7 +29,7 @@ function ReviewCard({ review }: { review: Review }) {
       <div className="flex items-start justify-between gap-ds-2">
         <StarRating rating={review.rating} />
         <span className="ds-caption text-ds-text-muted shrink-0">
-          {new Date(review.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          {new Date(review.created_at).toLocaleDateString(dateLocale(), { month: "short", day: "numeric", year: "numeric" })}
         </span>
       </div>
       {review.comment && (
@@ -42,15 +41,12 @@ function ReviewCard({ review }: { review: Review }) {
 
 export function ClientReviewsPage() {
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthContext();
-  const { guestProfile } = useGuestSession();
-
-  const phone = isAuthenticated ? user?.phone : guestProfile?.phone;
+  const { isAuthenticated } = useAuthContext();
 
   const { data: reviews = [], isLoading } = useQuery<Review[]>({
-    queryKey: ["client-reviews", phone],
-    queryFn: () => reviewsApi.list({ client_phone: phone }).then((r) => r.data),
-    enabled: !!phone,
+    queryKey: ["client-reviews"],
+    queryFn: reviewsApi.mine,
+    enabled: isAuthenticated,
     staleTime: 0,
   });
 

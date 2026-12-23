@@ -132,7 +132,6 @@ def update_client(
     db: DBSession = Depends(get_db),
     current_user: User = Depends(get_current_professional_or_owner),
 ):
-    services.update_client(db, client_id, data)
     is_admin = current_user.role == UserRole.PLATFORM_ADMIN
     professional_id = None
     provider_id = None
@@ -143,6 +142,8 @@ def update_client(
             prof = _get_professional(db, current_user)
             if prof:
                 professional_id = prof.id
+    services.get_client_detail(db, client_id, professional_id, provider_id, is_admin)  # 404 unless theirs
+    services.update_client(db, client_id, data)
     return services.get_client_detail(db, client_id, professional_id, provider_id, is_admin)
 
 
@@ -172,6 +173,8 @@ def add_note(
     if not professional:
         raise HTTPException(status_code=403, detail="Professional profile not found")
     provider_id = _get_provider_id_for_professional(db, professional.id)
+    if current_user.role != UserRole.PLATFORM_ADMIN:
+        services.assert_client_visible(db, services._require_client(db, client_id).phone, professional.id, None)
     return services.add_note(db, client_id, professional.id, provider_id, data)
 
 
@@ -223,6 +226,8 @@ def add_photo(
     if not professional:
         raise HTTPException(status_code=403, detail="Professional profile not found")
     provider_id = _get_provider_id_for_professional(db, professional.id)
+    if current_user.role != UserRole.PLATFORM_ADMIN:
+        services.assert_client_visible(db, services._require_client(db, client_id).phone, professional.id, None)
     return services.add_photo(db, client_id, professional.id, provider_id, data)
 
 

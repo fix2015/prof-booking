@@ -53,6 +53,11 @@ export function getLocale(): Locale {
   return currentLocale;
 }
 
+/** Locale for dates: plain "en" would give US order, this is a UK product. */
+export function dateLocale(): string {
+  return currentLocale === "en" ? "en-GB" : currentLocale;
+}
+
 /**
  * Translate a key, replacing `{param}` placeholders with values.
  *

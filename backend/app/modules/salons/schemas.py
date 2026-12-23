@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime
 
@@ -24,8 +24,8 @@ class ProviderUpdate(BaseModel):
     description: Optional[str] = None
     logo_url: Optional[str] = None
     category: Optional[str] = None
-    worker_payment_amount: Optional[float] = None
-    deposit_percentage: Optional[float] = None
+    worker_payment_amount: Optional[float] = Field(default=None, ge=0)
+    deposit_percentage: Optional[float] = Field(default=None, ge=0, le=100)
     latitude: Optional[float] = None
     longitude: Optional[float] = None
     is_active: Optional[bool] = None
@@ -66,12 +66,34 @@ class ProviderPublic(BaseModel):
     longitude: Optional[float]
     worker_payment_amount: float = 0.0
     is_demo: bool = False
+    is_claimed: bool = True  # False: directory listing whose business has not joined, not bookable
     # Aggregates over publicly visible reviews (published, not hidden by open reports)
     avg_rating: Optional[float] = None
     review_count: int = 0
     distance_km: Optional[float] = None  # set by /providers/search when the caller's location is given
 
     model_config = {"from_attributes": True}
+
+
+class ClaimCreate(BaseModel):
+    message: Optional[str] = Field(default=None, max_length=1000)
+
+
+class ClaimResponse(BaseModel):
+    id: int
+    provider_id: int
+    provider_name: str
+    status: str
+    message: Optional[str]
+    created_at: datetime
+
+
+class AdminClaimResponse(ClaimResponse):
+    provider_address: Optional[str]
+    provider_phone: Optional[str]
+    user_email: str
+    user_phone: Optional[str]
+    user_name: Optional[str]
 
 
 # Backward-compat aliases

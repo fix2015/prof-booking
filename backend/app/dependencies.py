@@ -34,6 +34,15 @@ def get_current_user(
     return user
 
 
+def get_optional_user(
+    token: str | None = Depends(OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """The signed-in user on public endpoints, None for guests. An expired token is still a 401, so the app
+    refreshes it instead of silently treating a signed-in client as a guest."""
+    return get_current_user(token, db) if token else None
+
+
 def require_role(*roles: UserRole):
     def checker(current_user: User = Depends(get_current_user)) -> User:
         if current_user.role not in roles:

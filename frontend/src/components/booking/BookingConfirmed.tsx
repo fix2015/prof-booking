@@ -1,8 +1,10 @@
+import { formatCurrency } from "@/utils/formatters";
 import { useState } from "react";
-import { CalendarPlus, CheckCircle2, BellRing } from "lucide-react";
-import { getLocale, t } from "@/i18n";
+import { CalendarPlus, BellRing } from "lucide-react";
+import { dateLocale, t } from "@/i18n";
 import { openBookingIcs, type ReminderResult } from "@/lib/reminders";
 import { parseBookingTime } from "@/utils/reminders";
+import { SaveBookingCard } from "./SaveBookingCard";
 import type { BookingConfirmation } from "@/types";
 
 interface Props {
@@ -15,7 +17,7 @@ interface Props {
 export function BookingConfirmed({ confirmation: c, reminders, onViewBookings }: Props) {
   const [calendarFailed, setCalendarFailed] = useState(false);
   const start = parseBookingTime(c.starts_at);
-  const when = `${start.toLocaleDateString(getLocale(), { weekday: "long", day: "numeric", month: "long" })} · ${c.starts_at.slice(11, 16)}`;
+  const when = `${start.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long" })} · ${c.starts_at.slice(11, 16)}`;
   const reminderText =
     reminders === "scheduled" ? t("booking.confirmed.reminders_on")
       : reminders === "denied" ? t("booking.confirmed.reminders_denied")
@@ -26,7 +28,7 @@ export function BookingConfirmed({ confirmation: c, reminders, onViewBookings }:
     [t("booking.confirmed.where"), c.provider_name],
     [t("booking.summary_professional"), c.professional_name],
     [t("booking.summary_datetime"), when],
-    [t("booking.summary_total"), c.price != null ? `£${c.price}` : undefined],
+    [t("booking.summary_total"), c.price != null ? formatCurrency(c.price) : undefined],
     [t("booking.confirmed.code"), c.confirmation_code],
   ];
 
@@ -42,7 +44,10 @@ export function BookingConfirmed({ confirmation: c, reminders, onViewBookings }:
   return (
     <div className="flex-1 px-ds-4 py-ds-6 flex flex-col gap-ds-4">
       <div className="flex flex-col items-center text-center gap-ds-2">
-        <CheckCircle2 className="h-12 w-12 text-ds-interactive" aria-hidden />
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-ds-14 w-ds-14 text-ds-feedback-success" aria-hidden>
+          <circle cx="24" cy="24" r="21" pathLength={1} strokeDasharray={1} transform="rotate(-90 24 24)" className="animate-draw" />
+          <path d="M15 25l6.5 6.5L34 18.5" pathLength={1} strokeDasharray={1} className="animate-draw" style={{ animationDelay: "350ms" }} />
+        </svg>
         <h2 className="ds-h2 text-ds-text-primary">{t("booking.confirmed.title")}</h2>
         <p className="ds-body text-ds-text-secondary">{t("booking.confirmed.subtitle")}</p>
       </div>
@@ -55,6 +60,8 @@ export function BookingConfirmed({ confirmation: c, reminders, onViewBookings }:
           </div>
         ))}
       </dl>
+
+      <SaveBookingCard />
 
       <button
         type="button"

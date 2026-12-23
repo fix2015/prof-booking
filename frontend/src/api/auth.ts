@@ -11,9 +11,11 @@ export interface OwnerRegisterPayload {
   email: string;
   phone: string;
   password: string;
-  provider_name: string;
-  provider_address: string;
-  worker_payment_amount: number;
+  name?: string;
+  provider_name?: string;
+  provider_address?: string;
+  works_there?: boolean;
+  claim_provider_id?: number;
 }
 
 export interface ProfessionalRegisterPayload {
@@ -31,7 +33,7 @@ export type MasterRegisterPayload = ProfessionalRegisterPayload;
 
 export interface ClientRegisterPayload {
   email: string;
-  phone: string;
+  phone?: string;
   password: string;
   name?: string;
 }
@@ -70,10 +72,14 @@ export const authApi = {
   getMe: () => apiClient.get<User>("/users/me").then((r) => r.data),
 
   providers: () =>
-    apiClient.get<{ apple: boolean; google: boolean }>("/auth/providers").then((r) => r.data),
+    apiClient.get<{ apple: boolean; google: boolean; password_reset?: boolean }>("/auth/providers").then((r) => r.data),
 
   social: (data: SocialLoginPayload) =>
     apiClient.post<SocialAuthTokens>("/auth/social", data).then((r) => r.data),
+
+  forgotPassword: (email: string) => apiClient.post("/auth/password/forgot", { email }),
+
+  resetPassword: (token: string, password: string) => apiClient.post("/auth/password/reset", { token, password }),
 
   setPassword: (password: string) => apiClient.post("/auth/password", { password }),
 };

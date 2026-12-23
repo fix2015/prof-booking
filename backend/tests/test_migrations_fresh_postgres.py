@@ -64,7 +64,7 @@ def test_fresh_upgrade_has_code_matching_enum_labels(fresh_db_url):
             head = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
     finally:
         engine.dispose()
-    assert head == "0023"
+    assert head == "0024"
     assert labels["notificationstatus"] == ["PENDING", "SENT", "FAILED"]
     assert set(labels["notificationtype"]) == {
         "SMS_CONFIRMATION", "SMS_REMINDER", "EMAIL_CONFIRMATION", "EMAIL_REMINDER", "TELEGRAM", "WEB_PUSH",
@@ -99,6 +99,10 @@ def test_booking_with_notification_on_freshly_migrated_db(fresh_db_url):
         assert pro.status_code == 201, pro.text
         pro_h = {"Authorization": f"Bearer {pro.json()['access_token']}"}
         pro_id = client.get("/api/v1/professionals/me", headers=pro_h).json()["id"]
+
+        approved = client.patch(f"/api/v1/professionals/provider/{provider_id}/{pro_id}/approval", headers=owner_h,
+                                json={"status": "active"})
+        assert approved.status_code == 200, approved.text
 
         r = client.post("/api/v1/booking/", json={
             "provider_id": provider_id, "service_id": svc.json()["id"], "professional_id": pro_id,

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session as DBSession
-from sqlalchemy import func, desc
+from sqlalchemy import case, func, desc
 from typing import Optional, List
 
 from fastapi import HTTPException
@@ -9,7 +9,7 @@ from app.modules.clients.schemas import (
     ClientProfileUpdate, ClientNoteCreate, ClientNoteUpdate, ClientPhotoCreate,
     ClientListItem, ClientDetailResponse, ClientNoteResponse, ClientPhotoResponse, SessionSummary,
 )
-from app.modules.sessions.models import Session as BookingSession
+from app.modules.sessions.models import Session as BookingSession, SessionStatus
 
 
 # ---------------------------------------------------------------------------
@@ -56,11 +56,31 @@ def _ensure_profiles_exist(db: DBSession, phones: List[str], provider_id: Option
     db.commit()
 
 
+def _spent():
+    """Only completed visits count as money spent."""
+    return func.coalesce(
+        func.sum(case((BookingSession.status == SessionStatus.COMPLETED, BookingSession.price), else_=0.0)), 0.0
+    )
+
+
+def assert_client_visible(
+    db: DBSession, phone: str, professional_id: Optional[int], provider_id: Optional[int],
+) -> None:
+    """A client's name, email and phone are visible only to a business or professional they booked with."""
+    q = db.query(BookingSession.id).filter(BookingSession.client_phone == phone)
+    if professional_id:
+        q = q.filter(BookingSession.professional_id == professional_id)
+    elif provider_id:
+        q = q.filter(BookingSession.provider_id == provider_id)
+    if not (professional_id or provider_id) or not q.first():
+        raise HTTPException(status_code=404, detail="Client not found")
+
+
 def _build_stats(db: DBSession, phone: str, filters: list) -> dict:
     row = db.query(
         func.count(BookingSession.id).label("total"),
         func.max(BookingSession.starts_at).label("last_visit"),
-        func.coalesce(func.sum(BookingSession.price), 0.0).label("spent"),
+        _spent().label("spent"),
     ).filter(
         BookingSession.client_phone == phone,
         *filters,
@@ -168,6 +188,8 @@ def get_client_detail(
     is_admin: bool,
 ) -> ClientDetailResponse:
     client = _require_client(db, client_id)
+    if not is_admin:
+        assert_client_visible(db, client.phone, professional_id, provider_id)
 
     # Session history visible to caller
     session_q = db.query(BookingSession).filter(BookingSession.client_phone == client.phone)
@@ -185,7 +207,7 @@ def get_client_detail(
     row = db.query(
         func.count(BookingSession.id),
         func.max(BookingSession.starts_at),
-        func.coalesce(func.sum(BookingSession.price), 0.0),
+        _spent(),
     ).filter(*stats_filters).first()
 
     # Notes — professional sees their own; provider sees all from their provider; admin sees all

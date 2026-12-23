@@ -14,10 +14,13 @@ import { statusColorMap, statusLabel } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 import { toast } from "@/hooks/useToast";
 import { t } from "@/i18n";
+import { siteUrl } from "@/lib/site";
+import { ShareLink } from "@/features/setup/ShareLink";
 
 export function MastersPage() {
   const qc = useQueryClient();
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -44,7 +47,7 @@ export function MastersPage() {
 
   const inviteMutation = useMutation({
     mutationFn: () => invitesApi.create(providerId!, inviteEmail),
-    onSuccess: () => { setInviteEmail(""); setShowInviteForm(false); toast({ title: "Invitation sent", variant: "success" }); },
+    onSuccess: (invite) => { setInviteEmail(""); setInviteUrl(siteUrl(`/register/professional?invite=${invite.token}`)); },
     onError: () => toast({ title: "Failed to send invite", variant: "destructive" }),
   });
 
@@ -115,7 +118,7 @@ export function MastersPage() {
               />
               <Input
                 type="password"
-                placeholder="Temporary password *"
+                placeholder="Temporary password, 8+ characters *"
                 value={addForm.password}
                 onChange={(e) => setAddForm((f) => ({ ...f, password: e.target.value }))}
               />
@@ -137,7 +140,7 @@ export function MastersPage() {
                 onClick={() => addProfessionalMutation.mutate()}
                 disabled={
                   !addForm.name || !addForm.email || !addForm.phone ||
-                  !addForm.password || addProfessionalMutation.isPending
+                  addForm.password.length < 8 || addProfessionalMutation.isPending
                 }
               >
                 {addProfessionalMutation.isPending ? <Spinner size="sm" className="mr-2" /> : null}
@@ -154,7 +157,7 @@ export function MastersPage() {
         <Card>
           <CardContent className="p-4 space-y-3">
             <p className="text-sm font-medium text-muted-foreground">
-              Send an invite link — professional registers and you approve them.
+              Create an invite link. They join your team as soon as they sign up with this email.
             </p>
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
               <Input
@@ -167,11 +170,17 @@ export function MastersPage() {
               <div className="flex gap-2">
                 <Button size="sm" onClick={() => inviteMutation.mutate()} disabled={!inviteEmail || inviteMutation.isPending} className="flex-1 sm:flex-none">
                   {inviteMutation.isPending ? <Spinner size="sm" className="mr-2" /> : null}
-                  Send
+                  Create link
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setShowInviteForm(false)} className="flex-1 sm:flex-none">Cancel</Button>
               </div>
             </div>
+            {inviteUrl && (
+              <div className="space-y-ds-2 animate-fade-in">
+                <p className="ds-body-strong">{t("invite.link_ready")}</p>
+                <ShareLink url={inviteUrl} />
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
@@ -254,7 +263,7 @@ function ProfessionalCard({
               <p className="text-xs text-muted-foreground">{professionalProvider.professional.phone}</p>
             )}
             {professionalProvider.payment_amount && (
-              <p className="text-xs text-muted-foreground">${professionalProvider.payment_amount}/session</p>
+              <p className="text-xs text-muted-foreground">£{professionalProvider.payment_amount}/session</p>
             )}
           </div>
           <span

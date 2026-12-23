@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { authApi } from "@/api/auth";
+import { bookingApi } from "@/api/booking";
+import { clearGuestStorage, codesByPhone, readGuestBookings } from "@/hooks/useGuestSession";
 import { AuthTokens, User, UserRole } from "@/types";
 
 interface AuthContextValue {
@@ -8,9 +10,18 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   role: UserRole | null;
-  login: (tokens: AuthTokens) => void;
+  /** Resolves once the user is loaded, so callers can go straight to a protected page. */
+  login: (tokens: AuthTokens) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+}
+
+/** Bookings made as a guest on this device move into the client's account. */
+async function moveGuestBookings() {
+  try {
+    await Promise.all(codesByPhone(readGuestBookings()).map(([phone, codes]) => bookingApi.claim(phone, codes)));
+    clearGuestStorage();
+  } catch { /* stays on this device; the next sign-in tries again */ }
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -39,10 +50,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [refreshUser]);
 
-  const login = useCallback((tokens: AuthTokens) => {
+  const login = useCallback(async (tokens: AuthTokens) => {
     localStorage.setItem("access_token", tokens.access_token);
     localStorage.setItem("refresh_token", tokens.refresh_token);
-    refreshUser();
+    if (tokens.role === "client") await moveGuestBookings();
+    await refreshUser();
   }, [refreshUser]);
 
   const logout = useCallback(async () => {

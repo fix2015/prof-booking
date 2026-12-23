@@ -35,8 +35,8 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as typeof error.config & { _retry?: boolean };
 
-    // Skip retry logic for the login endpoint itself (wrong credentials should surface as error, not redirect)
-    const isLoginRequest = originalRequest.url?.includes("/auth/login");
+    // Sign-in and sign-up errors belong on the form, not in a redirect
+    const isLoginRequest = /\/auth\/(login|register|social|password\/(forgot|reset))/.test(originalRequest.url ?? "");
 
     if (error.response?.status === 401 && !originalRequest._retry && !isLoginRequest) {
       if (isRefreshing) {

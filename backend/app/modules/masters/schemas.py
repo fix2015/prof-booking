@@ -112,6 +112,17 @@ class ProfessionalDirectCreate(BaseModel):
         return v
 
 
+class ProfessionalProviderPublic(BaseModel):
+    """Where a professional works, without pay or contact details."""
+    id: int
+    professional_id: int
+    provider_id: int
+    status: ProfessionalStatus
+    provider: Optional[ProviderBasic] = None
+
+    model_config = {"from_attributes": True}
+
+
 class ProfessionalPublic(BaseModel):
     """Full public profile for discovery and profile pages."""
     id: int
@@ -125,7 +136,7 @@ class ProfessionalPublic(BaseModel):
     is_demo: bool = False
     social_links: Optional[Dict] = {}
     photos: List[ProfessionalPhotoResponse] = []
-    professional_providers: List[ProfessionalProviderResponse] = []
+    professional_providers: List[ProfessionalProviderPublic] = []
 
     model_config = {"from_attributes": True}
 

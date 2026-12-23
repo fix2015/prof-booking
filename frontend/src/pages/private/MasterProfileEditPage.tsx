@@ -285,7 +285,7 @@ export function MasterProfileEditPage() {
                   {pp.provider?.name ?? `Provider #${pp.provider_id}`}
                 </p>
                 {pp.payment_amount && (
-                  <p className="text-xs text-muted-foreground">${pp.payment_amount}/session</p>
+                  <p className="text-xs text-muted-foreground">£{pp.payment_amount}/session</p>
                 )}
               </div>
               <div className="flex items-center gap-2">

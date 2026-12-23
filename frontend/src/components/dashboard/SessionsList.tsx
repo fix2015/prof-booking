@@ -24,7 +24,7 @@ export function SessionsList({ sessions, title = "Sessions", showDate = false }:
             {sessions.map((session) => (
               <div
                 key={session.id}
-                className="flex items-center justify-between rounded-lg border p-3 hover:bg-gray-50 transition-colors"
+                className="flex items-center justify-between rounded-lg border p-3 hover:bg-ds-bg-secondary transition-colors"
               >
                 <div>
                   <a href={`/clients?phone=${encodeURIComponent(session.client_phone)}`} className="font-medium text-sm text-blue-600 hover:underline">{session.client_name}</a>
@@ -47,7 +47,7 @@ export function SessionsList({ sessions, title = "Sessions", showDate = false }:
                   >
                     {statusLabel[session.status]}
                   </span>
-                  {session.price && (
+                  {session.price != null && (
                     <span className="text-xs font-medium">{formatCurrency(session.price)}</span>
                   )}
                 </div>

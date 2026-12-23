@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import date, datetime, timedelta
 import io
+from typing import Optional
 
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
@@ -20,7 +21,9 @@ def _date_to_dt(d: date) -> datetime:
     return datetime.combine(d, datetime.min.time())
 
 
-def get_professional_report(db: Session, professional_id: int, date_from: date, date_to: date) -> ProfessionalReportResponse:
+def get_professional_report(
+    db: Session, professional_id: int, date_from: date, date_to: date, provider_id: Optional[int] = None,
+) -> ProfessionalReportResponse:
     professional = db.query(Professional).filter(Professional.id == professional_id).first()
     if not professional:
         from fastapi import HTTPException
@@ -30,9 +33,10 @@ def get_professional_report(db: Session, professional_id: int, date_from: date, 
         db.query(BookingSession)
         .filter(
             BookingSession.professional_id == professional_id,
+            *([BookingSession.provider_id == provider_id] if provider_id is not None else []),
             BookingSession.status == SessionStatus.COMPLETED,
             BookingSession.starts_at >= _date_to_dt(date_from),
-            BookingSession.starts_at <= _date_to_dt(date_to) + timedelta(days=1),
+            BookingSession.starts_at < _date_to_dt(date_to) + timedelta(days=1),
         )
         .all()
     )

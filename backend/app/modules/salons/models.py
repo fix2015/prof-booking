@@ -1,3 +1,4 @@
+import enum
 from datetime import datetime
 from sqlalchemy import (
     Column, Integer, String, Boolean, DateTime, Float,
@@ -30,7 +31,7 @@ class Provider(Base):
     settings = Column(JSON, default=dict)
 
     # Relations
-    owner = relationship("ProviderOwner", back_populates="provider", uselist=False)
+    owner = relationship("ProviderOwner", back_populates="provider", uselist=False, lazy="selectin")
     professional_providers = relationship("ProfessionalProvider", back_populates="provider")
     services = relationship("Service", secondary="service_providers", overlaps="providers")
     sessions = relationship("Session", back_populates="provider")
@@ -42,6 +43,11 @@ class Provider(Base):
         Index("ix_providers_name", "name"),
         Index("ix_providers_active", "is_active"),
     )
+
+    @property
+    def is_claimed(self) -> bool:
+        """False for imported directory listings whose business has not joined (they cannot take bookings)."""
+        return self.owner is not None
 
     def __repr__(self) -> str:
         return f"<Provider id={self.id} name={self.name}>"
@@ -63,6 +69,28 @@ class ProviderOwner(Base):
     __table_args__ = (
         Index("ix_provider_owners_user_provider", "user_id", "provider_id"),
     )
+
+
+class ClaimStatus(str, enum.Enum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class ProviderClaim(Base):
+    """A business owner asks to take over an existing listing nobody owns yet. A platform admin decides."""
+    __tablename__ = "provider_claims"
+
+    id = Column(Integer, primary_key=True, index=True)
+    provider_id = Column(Integer, ForeignKey("providers.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    status = Column(String(20), default=ClaimStatus.PENDING.value, nullable=False, index=True)
+    message = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    resolved_at = Column(DateTime, nullable=True)
+
+    provider = relationship("Provider")
+    user = relationship("User")
 
 
 # Aliases for backward compatibility with other modules that import "Salon"/"SalonOwner"

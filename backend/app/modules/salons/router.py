@@ -9,7 +9,11 @@ from sqlalchemy import and_, func
 from app.core.alerts import notify_admin
 from app.database import get_db
 from app.dependencies import get_current_owner, get_current_admin
-from app.modules.salons.schemas import ProviderCreate, ProviderResponse, ProviderUpdate, ProviderPublic
+from app.modules.salons.claims import create_claim
+from app.modules.salons.models import ProviderClaim
+from app.modules.salons.schemas import (
+    ClaimCreate, ClaimResponse, ProviderCreate, ProviderResponse, ProviderUpdate, ProviderPublic,
+)
 from app.modules.salons.services import (
     list_providers, get_provider_or_404, update_provider, assert_owner_of_provider,
     create_provider_for_owner, get_owner_provider,
@@ -18,6 +22,13 @@ from app.modules.users.models import User
 from app.modules.reviews.services import attach_ratings
 
 router = APIRouter()
+
+
+def _claim_response(claim: ProviderClaim) -> ClaimResponse:
+    return ClaimResponse(
+        id=claim.id, provider_id=claim.provider_id, provider_name=claim.provider.name,
+        status=claim.status, message=claim.message, created_at=claim.created_at,
+    )
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -216,6 +227,8 @@ def search_providers(
         )
     elif dist_sq is not None:  # "nearest" (default) when the caller's location is known
         query = query.order_by(Provider.latitude.is_(None), dist_sq, Provider.id)
+    else:  # businesses that take bookings come before unclaimed directory listings
+        query = query.order_by(~Provider.owner.has(), Provider.id)
     providers = attach_ratings(db, query.offset(skip).limit(limit).all())
     if lat is not None and lng is not None:
         for p in providers:
@@ -271,6 +284,28 @@ def get_public_providers(
 @router.get("/public/{provider_id}", response_model=ProviderPublic)
 def get_public_provider(provider_id: int, db: Session = Depends(get_db)):
     return attach_ratings(db, get_provider_or_404(db, provider_id))
+
+
+@router.get("/my/claim", response_model=Optional[ClaimResponse])
+def get_my_claim(current_user: User = Depends(get_current_owner), db: Session = Depends(get_db)):
+    """The owner's latest claim on an existing listing, or null."""
+    claim = (
+        db.query(ProviderClaim).filter(ProviderClaim.user_id == current_user.id)
+        .order_by(ProviderClaim.id.desc()).first()
+    )
+    return _claim_response(claim) if claim else None
+
+
+@router.post("/{provider_id}/claim", response_model=ClaimResponse, status_code=201)
+def claim_provider(
+    provider_id: int,
+    data: ClaimCreate,
+    current_user: User = Depends(get_current_owner),
+    db: Session = Depends(get_db),
+):
+    claim = create_claim(db, current_user, provider_id, data.message)
+    db.commit()
+    return _claim_response(claim)
 
 
 @router.get("/my", response_model=ProviderResponse)

@@ -1,8 +1,11 @@
 import secrets
+from html import escape
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
+from app.config import settings
+from app.core.email import send_email
 from app.modules.invites.models import Invite, InviteStatus
 from app.modules.invites.schemas import InviteCreate
 from app.modules.users.models import User
@@ -58,13 +61,11 @@ def validate_invite_token(db: Session, token: str) -> Invite:
     return invite
 
 
-def consume_invite(db: Session, token: str, user: User) -> int:
-    """Called during professional registration to link them to a provider."""
-    invite = validate_invite_token(db, token)
+def consume_invite(invite: Invite, user: User) -> int:
+    """Called during professional registration to link them to a provider. The caller commits."""
     invite.status = InviteStatus.ACCEPTED
     invite.accepted_by_user_id = user.id
     invite.accepted_at = datetime.utcnow()
-    db.commit()
     return invite.provider_id
 
 
@@ -92,30 +93,12 @@ def revoke_invite(db: Session, invite_id: int, provider_id: int) -> Invite:
 
 
 def _send_invite_email(invite: Invite) -> None:
-    from app.config import settings
-    import smtplib
-    from email.mime.text import MIMEText
-    if not settings.SMTP_HOST or not settings.SMTP_USER:
-        return
-
-    body = f"""
-    <h2>You've been invited!</h2>
-    <p>You have been invited to join a service provider as a professional.</p>
-    <p>Use this link to register:</p>
-    <a href="{settings.APP_ALLOWED_ORIGINS.split(',')[0]}/register/professional?invite={invite.token}">
-        Accept Invitation
-    </a>
-    <p>This invitation expires in 7 days.</p>
-    """
-    msg = MIMEText(body, "html")
-    msg["Subject"] = "You've been invited to the Global Service Marketplace"
-    msg["From"] = settings.EMAIL_FROM
-    msg["To"] = invite.invited_email
-
-    try:
-        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as smtp:
-            smtp.starttls()
-            smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-            smtp.sendmail(settings.EMAIL_FROM, invite.invited_email, msg.as_string())
-    except Exception:
-        pass
+    link = f"{settings.PUBLIC_APP_URL}/register/professional?invite={invite.token}"
+    send_email(
+        invite.invited_email,
+        f"{invite.provider.name} invited you to ProBook",
+        f"<h2>You've been invited!</h2>"
+        f"<p>{escape(invite.provider.name)} invited you to join their team on ProBook.</p>"
+        f'<p><a href="{link}">Accept the invitation</a></p>'
+        f"<p>This invitation expires in 7 days.</p>",
+    )

@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     APP_DEBUG: bool = False
     APP_ALLOWED_ORIGINS: str = "http://localhost:5173"
 
+    # Public web address, used for links in emails (invites, password reset)
+    PUBLIC_APP_URL: str = "https://probooking.app"
+
+    @property
+    def EMAIL_CONFIGURED(self) -> bool:
+        return bool(self.SMTP_HOST and self.SMTP_USER)
+
     # Capacitor web views of the iOS / Android apps
     NATIVE_APP_ORIGINS: List[str] = ["capacitor://localhost", "https://localhost"]
 

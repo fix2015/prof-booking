@@ -10,6 +10,7 @@ import { StatsCard } from "@/components/dashboard/StatsCard";
 import { toast } from "@/hooks/useToast";
 import { cn } from "@/utils/cn";
 import { t, type TranslationKey } from "@/i18n";
+import { AdminClaims } from "./AdminClaims";
 import type { ReviewReportReason } from "@/api/reviews";
 
 const REPORT_REASON_KEYS: Record<ReviewReportReason, TranslationKey> = {
@@ -170,6 +171,8 @@ export function AdminPanelPage() {
         <StatsCard title="Provider Owners" value={ownerCount} icon={Users} color="purple" />
         <StatsCard title="Professionals" value={professionalCount} icon={Activity} color="green" />
       </div>
+
+      <AdminClaims />
 
       {/* Tab bar */}
       <div className="flex gap-ds-1 border-b border-ds-border">

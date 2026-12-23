@@ -9,6 +9,7 @@ from app.modules.services.services import (
     create_service, list_services, list_services_for_professional,
     get_service_or_404, update_service, delete_service,
 )
+from app.modules.salons.services import get_owner_provider
 from app.modules.users.models import User, UserRole
 
 router = APIRouter()
@@ -36,6 +37,11 @@ def _assert_can_manage_provider(db: Session, current_user: User, provider_id: in
             raise HTTPException(status_code=403, detail="Not an active professional at this provider")
         return
     raise HTTPException(status_code=403, detail="Access denied")
+
+
+def _assert_can_link_providers(db: Session, current_user: User, provider_ids) -> None:
+    for pid in provider_ids:
+        _assert_can_manage_provider(db, current_user, pid)
 
 
 def _assert_can_manage_service(db: Session, current_user: User, service: object) -> None:
@@ -79,8 +85,7 @@ def get_my_services(
             raise HTTPException(status_code=404, detail="Professional profile not found")
         return list_services_for_professional(db, prof.id)
     if current_user.role == UserRole.PROVIDER_OWNER:
-        from app.modules.salons.models import Provider
-        provider = db.query(Provider).filter(Provider.owner_id == current_user.id).first()
+        provider = get_owner_provider(db, current_user)
         if not provider:
             return []
         return list_services(db, provider.id)
@@ -119,12 +124,11 @@ def create_service_for_user(
         return create_service(db, data, provider_ids=provider_ids, professional_id=prof.id)
 
     if current_user.role == UserRole.PROVIDER_OWNER:
-        from app.modules.salons.models import Provider
-        provider = db.query(Provider).filter(Provider.owner_id == current_user.id).first()
+        provider = get_owner_provider(db, current_user)
         if not provider:
             raise HTTPException(status_code=404, detail="Provider not found")
-        provider_ids = data.provider_ids if data.provider_ids else [provider.id]
-        return create_service(db, data, provider_ids=provider_ids)
+        _assert_can_link_providers(db, current_user, data.provider_ids)
+        return create_service(db, data, provider_ids=data.provider_ids or [provider.id])
 
     raise HTTPException(status_code=403, detail="Access denied")
 
@@ -190,6 +194,7 @@ def create_service_endpoint(
     _assert_can_manage_provider(db, current_user, provider_id)
     # Merge provider_id with any ids in body
     ids = list(set(data.provider_ids + [provider_id]))
+    _assert_can_link_providers(db, current_user, ids)
     return create_service(db, data, provider_ids=ids)
 
 
@@ -202,6 +207,8 @@ def update_service_endpoint(
 ):
     service = get_service_or_404(db, service_id)
     _assert_can_manage_service(db, current_user, service)
+    # Links the service already has may stay; new ones need permission
+    _assert_can_link_providers(db, current_user, set(data.provider_ids or []) - set(service.provider_ids))
     return update_service(db, service, data)
 
 

@@ -29,6 +29,7 @@ export interface BookingLookupResult {
   ends_at: string;
   price?: number;
   status: SessionStatus;
+  reviewed?: boolean;
   cancellation_reason?: string;
   confirmation_code: string;
   created_at: string;
@@ -38,8 +39,15 @@ export const bookingApi = {
   create: (data: PublicBookingPayload) =>
     apiClient.post<BookingConfirmation>("/booking/", data).then((r) => r.data),
 
-  lookupByPhone: (phone: string) =>
-    apiClient.get<BookingLookupResult[]>("/booking/lookup", { params: { phone } }).then((r) => r.data),
+  /** Bookings linked to the signed-in client. */
+  listMine: () => apiClient.get<BookingLookupResult[]>("/booking/lookup").then((r) => r.data),
+
+  /** Guest: only the bookings whose confirmation code is known. */
+  find: (phone: string, codes: string[]) =>
+    apiClient.post<BookingLookupResult[]>("/booking/find", { phone, codes }).then((r) => r.data),
+
+  /** Signed-in client: link bookings made as a guest to the account. */
+  claim: (phone: string, codes: string[]) => apiClient.post("/booking/claim", { phone, codes }),
 
   cancel: (sessionId: number, confirmationCode: string, phone: string, reason?: string) =>
     apiClient

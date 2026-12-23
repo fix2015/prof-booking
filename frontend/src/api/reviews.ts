@@ -4,18 +4,21 @@ import type { Review, ReviewStats } from "@/types";
 export type ReviewReportReason = "spam" | "inappropriate" | "harassment" | "other";
 
 export const reviewsApi = {
-  list: (params?: { professional_id?: number; provider_id?: number; client_phone?: string; skip?: number; limit?: number }) =>
+  list: (params?: { professional_id?: number; provider_id?: number; skip?: number; limit?: number }) =>
     apiClient.get<Review[]>("/reviews/", { params }),
 
+  /** Reviews written by the signed-in client. */
+  mine: () => apiClient.get<Review[]>("/reviews/mine").then((r) => r.data),
+
+  /** One review per completed booking, proven by its phone number and confirmation code. */
   create: (data: {
-    professional_id: number;
-    provider_id?: number;
+    session_id: number;
     client_name: string;
-    client_phone?: string;
+    client_phone: string;
+    confirmation_code: string;
     rating: number;
     comment?: string;
     images?: string[];
-    session_id?: number;
   }) => apiClient.post<Review>("/reviews/", data),
 
   masterStats: (professionalId: number) =>

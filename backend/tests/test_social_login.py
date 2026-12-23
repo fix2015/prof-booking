@@ -100,13 +100,13 @@ def social_login(client, **body):
 
 
 def test_providers_reports_configuration(client, apple_google):
-    assert client.get("/api/v1/auth/providers").json() == {"apple": True, "google": True}
+    assert client.get("/api/v1/auth/providers").json() == {"apple": True, "google": True, "password_reset": False}
 
 
 def test_providers_and_social_unconfigured_return_503(client, monkeypatch):
     monkeypatch.setattr(settings, "GOOGLE_CLIENT_IDS", "")
     monkeypatch.setattr(settings, "APPLE_AUDIENCES", "")
-    assert client.get("/api/v1/auth/providers").json() == {"apple": False, "google": False}
+    assert client.get("/api/v1/auth/providers").json() == {"apple": False, "google": False, "password_reset": False}
     assert social_login(client, provider="google", token="x").status_code == 503
 
 
